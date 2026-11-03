@@ -5,5 +5,29 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-03T16:39:48.627Z",
+        "reason": "Agent: browser-measured .steps li padding-bottom is 20px; detector misreads the border inset"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-03T16:39:54.062Z",
+        "reason": "User confirmed: site must stay in Western University purples (PRODUCT.md)"
+      }
+    ]
   }
 }
