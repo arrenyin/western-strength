@@ -182,28 +182,6 @@ section.alt .lift { background: var(--chalk); }
 .hero h1 .outline { -webkit-text-stroke-color: #fff; }
 
 
-/* Scroll: load-the-bar section (pinned while you scroll through it) */
-.loadup { position: relative; height: 260vh; background: var(--band); color: var(--band-fg); border-top: 1px solid color-mix(in srgb, var(--band-fg) 10%, transparent); }
-.loadup-sticky { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 60px); height: calc(100vh - 60px); display: grid; align-items: center; overflow: hidden; }
-.loadup-inner { width: 100%; display: grid; gap: 18px; justify-items: center; text-align: center; }
-.loadup .label { color: var(--accent); }
-.loadup .lights .light { width: 22px; height: 22px; background: color-mix(in srgb, var(--band-fg) 14%, transparent); box-shadow: none; transition: background .25s, box-shadow .25s; }
-.loadup .lights.on .light { background: #fff; box-shadow: 0 0 22px rgba(255,255,255,.9); }
-.loadup .lights.on .light:nth-child(2) { transition-delay: .15s; }
-.loadup .lights.on .light:nth-child(3) { transition-delay: .3s; }
-.loadup .bar-stage { justify-self: stretch; width: 100%; min-height: 160px; }
-.loadup .barbell { margin-inline: auto; }
-.lu-total { display: flex; align-items: baseline; gap: 10px; }
-.lu-total b { font-family: var(--display); font-weight: 900; font-size: clamp(4rem, 13vw, 8rem); line-height: .85; font-variant-numeric: tabular-nums; color: var(--accent); }
-.lu-total span { font-family: var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
-.lu-cap { font-family: var(--display); font-weight: 700; font-size: clamp(1.4rem, 3.4vw, 2.2rem); text-transform: uppercase; line-height: 1.05; max-width: 24ch; text-wrap: balance; min-height: 2.2em; }
-.lu-progress { width: min(320px, 70%); height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--band-fg) 14%, transparent); overflow: hidden; }
-.lu-progress i { display: block; height: 100%; width: 0; background: var(--accent); }
-@media (prefers-reduced-motion: no-preference) {
-  .plate.pop { animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
-  @keyframes pop { from { transform: scaleY(.2) translateX(var(--from, 0)); opacity: .2; } to { transform: none; opacity: 1; } }
-}
-
 /* Scroll-driven effects. Browsers without scroll timelines simply show everything in place. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -214,12 +192,12 @@ section.alt .lift { background: var(--chalk); }
     .hero-bg .crest { animation: crest-turn linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
     @keyframes crest-turn { to { transform: translate(-50%, -40%) rotate(18deg) scale(1.3); opacity: .16; } }
 
-    .section-head, .lift, .direction, .steps > li, .exec-card, .tool, .calc, #faq details, .cd,
+    .section-head, .lift-card, .direction, .steps > li, .exec-card, .tool, .calc, #faq details, .cd,
     .timeline > li, .schedule tbody tr, .contact h2, .contact-list, .pillars .pill {
       animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%;
     }
-    .lift:nth-child(2), .exec-card:nth-child(3n+2), .timeline > li:nth-child(even) { animation-range: entry 10% entry 80%; }
-    .lift:nth-child(3), .exec-card:nth-child(3n), .timeline > li:nth-child(3n) { animation-range: entry 20% entry 90%; }
+    .lift-card:nth-child(2), .exec-card:nth-child(3n+2), .timeline > li:nth-child(even) { animation-range: entry 10% entry 80%; }
+    .lift-card:nth-child(3), .exec-card:nth-child(3n), .timeline > li:nth-child(3n) { animation-range: entry 20% entry 90%; }
     @keyframes rise { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: none; } }
   }
 }
@@ -228,6 +206,41 @@ section.alt .lift { background: var(--chalk); }
 .wrap > .section-head { justify-items: center; text-align: center; }
 .wrap > .section-head p { margin-inline: auto; }
 .wrap > .section-head .pillars { justify-content: center; }
+
+
+/* Interactive lift cards */
+.lifts { display: flex; gap: 12px; align-items: stretch; }
+.lift-card { flex: 1 1 0; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-top: 6px solid var(--c); border-radius: 6px; display: grid; align-content: start; transition: flex-grow .45s cubic-bezier(.3,.7,.3,1); }
+.lift-card.open { flex-grow: 2.6; }
+.lift-head { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 20px 22px; cursor: pointer; }
+.lift-head .num { grid-column: 1; font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+.lift-name { grid-column: 1; font-family: var(--display); font-weight: 900; font-size: clamp(1.8rem, 3.4vw, 2.6rem); text-transform: uppercase; line-height: 1; }
+.lift-plus { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 1.2rem; border: 1px solid var(--line); color: var(--c); transition: transform .3s; }
+.lift-card.open .lift-plus { transform: rotate(45deg); }
+.lift-card:not(.open):hover { border-color: var(--c); }
+.lift-body { display: grid; grid-template-columns: minmax(160px, 260px) 1fr; gap: 20px; padding: 0 22px 22px; align-items: center; }
+.lift-body > * { min-width: 0; }
+.lifter { width: 100%; max-width: 260px; aspect-ratio: 1; height: auto; }
+.lifter .ground { stroke: var(--line); }
+.lifter .body { stroke: var(--ink); stroke-width: 9; stroke-linecap: round; fill: none; }
+.lifter .head { fill: var(--ink); }
+.lifter .barline { stroke: var(--steel); stroke-width: 6; stroke-linecap: round; }
+.lifter .plate { stroke: var(--surface); stroke-width: 3; }
+.lifter .plate { fill: var(--c); }
+.lifter .bench { fill: var(--muted); }
+.lift-info { display: grid; gap: 14px; font-size: .95rem; }
+.mini { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 4px; }
+.cmds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cmd { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 1.15rem; padding: 2px 10px; border-radius: 3px; background: var(--purple-soft); color: var(--purple); transition: background .2s, color .2s; }
+.cmd.on { background: var(--c); color: #fff; }
+.arrow { color: var(--muted); }
+.reds { margin: 0; padding-left: 1.1em; display: grid; gap: 2px; }
+.reds li::marker { color: var(--red); }
+@media (max-width: 820px) {
+  .lifts { flex-direction: column; }
+  .lift-body { grid-template-columns: 1fr; justify-items: center; }
+  .lifter { max-width: 200px; }
+}
 
 /* Direction + pillars */
 .direction { display: grid; grid-template-columns: 1fr auto 1.2fr; gap: 16px; align-items: stretch; margin-top: 48px; }
@@ -375,19 +388,6 @@ footer { padding-block: 28px; font-size: .85rem; color: var(--muted); }
   </div>
 </section>
 
-<section class="loadup" id="loadup" aria-label="From an empty bar to a good lift">
-  <div class="loadup-sticky">
-    <div class="wrap loadup-inner">
-      <div class="label">Keep scrolling to load the bar</div>
-      <div class="lights" id="lu-lights" aria-hidden="true"><span class="light"></span><span class="light"></span><span class="light"></span></div>
-      <div class="bar-stage" aria-hidden="true"><div class="barbell" id="lu-bar"></div></div>
-      <div class="lu-total"><b id="lu-kg">20</b><span>kg</span></div>
-      <p class="lu-cap" id="lu-cap" aria-live="polite">Everyone starts with an empty bar.</p>
-      <div class="lu-progress" aria-hidden="true"><i id="lu-prog"></i></div>
-    </div>
-  </div>
-</section>
-
 <section class="band" id="about">
   <div class="wrap">
     <div class="section-head">
@@ -397,21 +397,51 @@ footer { padding-block: 28px; font-size: .85rem; color: var(--muted); }
       <div class="pillars"><span class="pill">Train</span><span class="pill">Learn</span><span class="pill">Community</span></div>
     </div>
     <div class="lifts">
-      <div class="lift" style="--c: var(--red)">
-        <span class="num">Lift 1 · first in the meet</span>
-        <h3>Squat</h3>
-        <p>Hip crease below the top of the knee, then stand it up and wait for the rack command.</p>
-      </div>
-      <div class="lift" style="--c: var(--blue)">
-        <span class="num">Lift 2</span>
-        <h3>Bench press</h3>
-        <p>Wait for the start command, touch the chest, hold still for the press command, and lock it out.</p>
-      </div>
-      <div class="lift" style="--c: var(--green)">
-        <span class="num">Lift 3 · last in the meet</span>
-        <h3>Deadlift</h3>
-        <p>From the floor to lockout, knees and hips straight, shoulders back. Lower it on the down command.</p>
-      </div>
+      <article class="lift-card open" style="--c: var(--red)" data-lift="squat">
+        <button type="button" class="lift-head" aria-expanded="true" aria-controls="lift-squat">
+          <span class="num">Lift 1 · first in the meet</span>
+          <span class="lift-name">Squat</span>
+          <span class="lift-plus" aria-hidden="true">+</span>
+        </button>
+        <div class="lift-body" id="lift-squat">
+          <svg class="lifter" viewBox="0 0 200 200" role="img" aria-label="Animated squat"></svg>
+          <div class="lift-info">
+            <div><span class="mini">Judge's commands</span><div class="cmds"><span class="cmd">Squat</span><span class="arrow">→</span><span class="cmd">Rack</span></div></div>
+            <div><span class="mini">Good lift</span><p>Bar on your back, hip crease below the top of the knee, then stand it back up to lockout and wait for the rack command.</p></div>
+            <div><span class="mini">Common red lights</span><ul class="reds"><li>Not breaking parallel</li><li>Moving your feet</li><li>Racking before the command</li></ul></div>
+          </div>
+        </div>
+      </article>
+      <article class="lift-card" style="--c: var(--blue)" data-lift="bench">
+        <button type="button" class="lift-head" aria-expanded="false" aria-controls="lift-bench">
+          <span class="num">Lift 2</span>
+          <span class="lift-name">Bench press</span>
+          <span class="lift-plus" aria-hidden="true">+</span>
+        </button>
+        <div class="lift-body" id="lift-bench" hidden>
+          <svg class="lifter" viewBox="0 0 200 200" role="img" aria-label="Animated bench press"></svg>
+          <div class="lift-info">
+            <div><span class="mini">Judge's commands</span><div class="cmds"><span class="cmd">Start</span><span class="arrow">→</span><span class="cmd">Press</span><span class="arrow">→</span><span class="cmd">Rack</span></div></div>
+            <div><span class="mini">Good lift</span><p>Wait for start, lower the bar to your chest, hold it still until press, lock out and wait for rack.</p></div>
+            <div><span class="mini">Common red lights</span><ul class="reds"><li>Pressing before the press command</li><li>Butt coming off the bench</li><li>Bar sinking or uneven lockout</li></ul></div>
+          </div>
+        </div>
+      </article>
+      <article class="lift-card" style="--c: var(--green)" data-lift="dead">
+        <button type="button" class="lift-head" aria-expanded="false" aria-controls="lift-dead">
+          <span class="num">Lift 3 · last in the meet</span>
+          <span class="lift-name">Deadlift</span>
+          <span class="lift-plus" aria-hidden="true">+</span>
+        </button>
+        <div class="lift-body" id="lift-dead" hidden>
+          <svg class="lifter" viewBox="0 0 200 200" role="img" aria-label="Animated deadlift"></svg>
+          <div class="lift-info">
+            <div><span class="mini">Judge's commands</span><div class="cmds"><span class="cmd">Down</span></div></div>
+            <div><span class="mini">Good lift</span><p>Pull from the floor to a full lockout with knees and hips straight and shoulders back, then lower it under control on down.</p></div>
+            <div><span class="mini">Common red lights</span><ul class="reds"><li>Hitching the bar up your thighs</li><li>Soft knees at lockout</li><li>Dropping the bar</li></ul></div>
+          </div>
+        </div>
+      </article>
     </div>
     <div class="direction">
       <div class="dir-card"><span class="label">Where we’ve been</span><b>A club at Western</b></div>
@@ -889,47 +919,86 @@ document.getElementById("unit-lb").addEventListener("click", () => setUnit("lb")
 })();
 
 
-// Scroll to load the bar
+
+// Interactive lift cards with animated lifters
 (function () {
-  const sec = document.getElementById("loadup");
-  const bar = document.getElementById("lu-bar");
-  const kg = document.getElementById("lu-kg");
-  const cap = document.getElementById("lu-cap");
-  const prog = document.getElementById("lu-prog");
-  const lights = document.getElementById("lu-lights");
-  const byKg = Object.fromEntries(SETS.kg.plates.map(p => [p.kg, p]));
-  const seq = [25, 25, 25, 20, 10, 5, 2.5, 1.25];
-  const story = [
-    [25,  "Everyone starts with an empty bar."],
-    [100, "You learn to brace, hinge and hit depth."],
-    [180, "Your numbers climb, session by session."],
-    [250, "You step on the platform at your first meet."],
-    [Infinity, "Three white lights. Good lift."]
-  ];
-  let last = -1;
-  function frame() {
-    const range = Math.max(1, sec.offsetHeight - innerHeight);
-    const p = Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / range));
-    prog.style.width = (p * 100) + "%";
-    const n = Math.min(seq.length, Math.floor(p * (seq.length + 1.6)));
-    if (n === last) return;
-    const grew = n > last;
-    last = n;
-    const plates = seq.slice(0, n);
-    drawBar(bar, plates.map(k => byKg[k]), n > 0);
-    if (grew && n > 0) bar.querySelectorAll(".side").forEach(sd => {
-      const pl = sd.querySelectorAll(".plate"); pl[pl.length - 1].classList.add("pop");
-    });
-    const total = 20 + (n > 0 ? 5 : 0) + 2 * plates.reduce((a, b) => a + b, 0);
-    kg.textContent = fmt(total);
-    const done = n === seq.length;
-    cap.textContent = done ? story[4][1] : story.find(([lim]) => total < lim)[1];
-    lights.classList.toggle("on", done);
+  // Side-view joint positions at the top and bottom of each lift (viewBox 0..200, floor at y=185)
+  const P = {
+    squat: {
+      top:    { ank: [100,185], kne: [101,140], hip: [97,96],  sho: [101,48], hea: [104,31], elb: [86,62],  han: [92,48],  bar: [97,46] },
+      bottom: { ank: [100,185], kne: [128,152], hip: [76,146], sho: [111,98], hea: [121,82], elb: [96,112], han: [103,98], bar: [106,96] }
+    },
+    bench: {
+      top:    { ank: [162,185], kne: [152,140], hip: [122,128], sho: [68,128], hea: [50,124], elb: [70,96],  han: [70,62],  bar: [70,60] },
+      bottom: { ank: [162,185], kne: [152,140], hip: [122,128], sho: [68,128], hea: [50,124], elb: [88,124], han: [76,104], bar: [76,102] }
+    },
+    dead: {
+      top:    { ank: [100,185], kne: [101,141], hip: [97,97],  sho: [100,48], hea: [103,31], elb: [99,74],  han: [99,100], bar: [99,104] },
+      bottom: { ank: [100,185], kne: [114,158], hip: [72,124], sho: [112,94], hea: [127,84], elb: [111,122], han: [108,150], bar: [107,163] }
+    }
+  };
+  const SEG = [["ank","kne"],["kne","hip"],["hip","sho"],["sho","elb"],["elb","han"]];
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const cards = [...document.querySelectorAll(".lift-card")];
+  const rigs = {};
+  cards.forEach(card => {
+    const key = card.dataset.lift, svg = card.querySelector(".lifter");
+    svg.appendChild(el("line", { class: "ground", x1: 20, y1: 187, x2: 180, y2: 187, "stroke-width": 3 }));
+    if (key === "bench") svg.appendChild(el("rect", { class: "bench", x: 40, y: 134, width: 100, height: 12, rx: 3 }));
+    if (key === "bench") svg.appendChild(el("rect", { class: "bench", x: 84, y: 146, width: 10, height: 40 }));
+    // Plate and bar go behind the lifter so the head stays readable
+    const plate = svg.appendChild(el("circle", { class: "plate", r: key === "bench" ? 14 : 19 }));
+    const barl = svg.appendChild(el("line", { class: "barline" }));
+    const lines = SEG.map(() => svg.appendChild(el("line", { class: "body" })));
+    const head = svg.appendChild(el("circle", { class: "head", r: 13 }));
+    rigs[key] = { lines, head, barl, plate, cmds: [...card.querySelectorAll(".cmd")] };
+  });
+
+  function pose(key, t) {
+    const a = P[key].top, b = P[key].bottom, r = rigs[key];
+    const at = k => [a[k][0] + (b[k][0] - a[k][0]) * t, a[k][1] + (b[k][1] - a[k][1]) * t];
+    SEG.forEach(([p, q], i) => { const [x1, y1] = at(p), [x2, y2] = at(q); r.lines[i].setAttribute("x1", x1); r.lines[i].setAttribute("y1", y1); r.lines[i].setAttribute("x2", x2); r.lines[i].setAttribute("y2", y2); });
+    const [hx, hy] = at("hea"); r.head.setAttribute("cx", hx); r.head.setAttribute("cy", hy);
+    const [bx, by] = at("bar");
+    r.barl.setAttribute("x1", bx - 8); r.barl.setAttribute("y1", by); r.barl.setAttribute("x2", bx + 8); r.barl.setAttribute("y2", by);
+    r.plate.setAttribute("cx", bx); r.plate.setAttribute("cy", by);
   }
-  let ticking = false;
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { frame(); ticking = false; }); } }, { passive: true });
-  addEventListener("resize", frame);
-  frame();
+
+  // One rep = start at the top (deadlift starts at the floor), go through the movement, then pause on the last command
+  function phase(key, u) {
+    // u in [0,1). Returns [t (0 top .. 1 bottom), active command index]
+    if (key === "squat") { if (u < .15) return [0, 0]; if (u < .45) return [(u - .15) / .3, 0]; if (u < .75) return [1 - (u - .45) / .3, 0]; return [0, 1]; }
+    if (key === "bench") { if (u < .15) return [0, 0]; if (u < .4) return [(u - .15) / .25, 0]; if (u < .55) return [1, 1]; if (u < .75) return [1 - (u - .55) / .2, 1]; return [0, 2]; }
+    if (u < .1) return [1, -1]; if (u < .4) return [1 - (u - .1) / .3, -1]; if (u < .6) return [0, 0]; if (u < .85) return [(u - .6) / .25, 0]; return [1, -1];
+  }
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  let active = "squat", start = performance.now();
+  Object.keys(rigs).forEach(k => pose(k, k === "dead" ? 1 : 0));
+  function tick(now) {
+    if (!reduce && active) {
+      const u = ((now - start) / 3200) % 1;
+      const [t, c] = phase(active, u);
+      pose(active, ease(Math.min(1, Math.max(0, t))));
+      rigs[active].cmds.forEach((e, i) => e.classList.toggle("on", i === c));
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  cards.forEach(card => card.querySelector(".lift-head").addEventListener("click", () => {
+    const key = card.dataset.lift;
+    cards.forEach(c => {
+      const on = c === card;
+      c.classList.toggle("open", on);
+      c.querySelector(".lift-head").setAttribute("aria-expanded", on);
+      c.querySelector(".lift-body").hidden = !on;
+    });
+    active = key; start = performance.now();
+  }));
 })();
 
 // Year timeline: mark past / this month
