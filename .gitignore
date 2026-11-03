@@ -1,2 +1,4 @@
 .DS_Store
 .claude/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
