@@ -186,8 +186,19 @@ section.alt .lift { background: var(--chalk); }
 .barbell .p1 { height: 100%; background: var(--orchid); }
 .barbell .p2 { height: 100%; background: var(--accent); }
 .barbell .p3 { height: 72%; background: var(--white-plate); }
-.barbell .lights { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: clamp(7px, 1vw, 12px); padding: clamp(7px, 1vw, 11px) clamp(10px, 1.4vw, 16px); background: var(--chalk); border: 1px solid var(--line); border-radius: 999px; }
-.barbell .lights i { display: block; width: clamp(13px, 1.7vw, 20px); aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 2px 14px rgba(255, 255, 255, .55); }
+.barbell .lights { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); --dot: clamp(13px, 1.7vw, 20px); gap: clamp(7px, 1vw, 12px); padding: clamp(7px, 1vw, 11px) clamp(10px, 1.4vw, 16px); }
+
+/* Three white lights, the club's recurring mark. A dimmed light (.off) counts progress: 1 of 3, 2 of 3. */
+.lights { --dot: 12px; display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; background: var(--chalk); border: 1px solid var(--line); border-radius: 999px; }
+.lights i { display: block; width: var(--dot); aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgba(255, 255, 255, .5); }
+.lights i.off { background: rgba(255, 255, 255, .16); box-shadow: none; }
+.lights.bare { --dot: 9px; gap: 5px; padding: 0; background: none; border: 0; }
+.lift-break { position: relative; display: grid; place-items: center; height: 0; z-index: 1; }
+.lift-break::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(100% - 32px, 760px); height: 4px; margin-top: -2px; transform: translateX(-50%); background: var(--steel); border-radius: 2px; opacity: .55; }
+.lift-break .lights { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.term .sub .lights { display: flex; margin-bottom: 6px; }
+.attempt .lights { display: flex; margin-bottom: 2px; }
+footer .lights { margin-bottom: 12px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .hero h1 .word-top { animation: slam .38s cubic-bezier(.5, 0, .9, .4) both; }
@@ -216,6 +227,7 @@ section.alt .lift { background: var(--chalk); }
   @keyframes rod-out { from { transform: translateX(-50%) scaleX(0); } }
   @keyframes plate-on { from { transform: translateX(var(--from)); } }
   @keyframes light-on { from { background: rgba(255, 255, 255, .14); box-shadow: none; transform: scale(.8); } 45% { transform: scale(1.25); } }
+  .term.lit .sub .lights i:not(.off) { animation: light-on .3s .15s cubic-bezier(.16, 1, .3, 1) both; }
   @keyframes lift-flash { 20% { opacity: .4; } to { opacity: 0; } }
 }
 
@@ -234,6 +246,10 @@ section.alt .lift { background: var(--chalk); }
     }
     .exec-card:nth-child(3n+2) { animation-range: entry 10% entry 80%; }
     .exec-card:nth-child(3n) { animation-range: entry 20% entry 90%; }
+    .lift-break .lights i, footer .lights i { animation: light-on linear both; animation-timeline: view(); }
+    .lift-break .lights i:nth-child(1), footer .lights i:nth-child(1) { animation-range: entry 100% cover 22%; }
+    .lift-break .lights i:nth-child(2), footer .lights i:nth-child(2) { animation-range: cover 22% cover 30%; }
+    .lift-break .lights i:nth-child(3), footer .lights i:nth-child(3) { animation-range: cover 30% cover 38%; }
     @keyframes rise { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: none; } }
   }
 }
@@ -614,9 +630,9 @@ footer { text-align: center; }
       <div class="pillars"><span class="pill">Train</span><span class="pill">Learn</span><span class="pill">Community</span></div>
     </div>
     <div class="equation" id="equation">
-      <div class="term" style="--c: var(--red)"><span class="word">Squat</span><span class="sub">Lift 1 · bar on your back, hip crease below the knee</span></div>
-      <div class="term" style="--c: var(--blue)"><span class="op">+</span><span class="word">Bench</span><span class="sub">Lift 2 · pause on the chest, press on command</span></div>
-      <div class="term" style="--c: var(--green)"><span class="op">+</span><span class="word">Deadlift</span><span class="sub">Lift 3 · floor to lockout, down on command</span></div>
+      <div class="term" style="--c: var(--red)"><span class="word">Squat</span><span class="sub"><span class="lights bare"><i></i><i class="off"></i><i class="off"></i></span>Lift 1 · bar on your back, hip crease below the knee</span></div>
+      <div class="term" style="--c: var(--blue)"><span class="op">+</span><span class="word">Bench</span><span class="sub"><span class="lights bare"><i></i><i></i><i class="off"></i></span>Lift 2 · pause on the chest, press on command</span></div>
+      <div class="term" style="--c: var(--green)"><span class="op">+</span><span class="word">Deadlift</span><span class="sub"><span class="lights bare"><i></i><i></i><i></i></span>Lift 3 · floor to lockout, down on command</span></div>
       <div class="term total" style="--c: var(--accent)"><span class="op">=</span><span class="word">Total</span><span class="sub">Your best of three attempts on each lift, added up</span></div>
     </div>
     <div class="direction">
@@ -626,6 +642,8 @@ footer { text-align: center; }
     </div>
   </div>
 </section>
+
+<div class="lift-break" aria-hidden="true"><span class="lights"><i></i><i></i><i></i></span></div>
 
 <section class="band" id="records">
   <div class="wrap">
@@ -686,6 +704,8 @@ footer { text-align: center; }
     </ol>
   </div>
 </section>
+
+<div class="lift-break" aria-hidden="true"><span class="lights"><i></i><i></i><i></i></span></div>
 
 <section class="band" id="join">
   <div class="wrap two-col">
@@ -807,6 +827,8 @@ footer { text-align: center; }
   </div>
 </section>
 
+<div class="lift-break" aria-hidden="true"><span class="lights"><i></i><i></i><i></i></span></div>
+
 <section class="band alt" id="team">
   <div class="wrap">
     <div class="section-head">
@@ -887,6 +909,7 @@ footer { text-align: center; }
       <details><summary>I've never lifted before. Can I join?</summary><p>Yes. Most of our members started as beginners. We'll teach you the three lifts from an empty bar.</p></details>
       <details><summary>Do I have to compete?</summary><p>No. Plenty of members train with us and never compete. If you do want to, we'll help you prepare.</p></details>
       <details><summary>What should I bring?</summary><p>Flat-soled shoes, comfortable clothes and water. A belt and wrist wraps are optional. The club has some to share.</p></details>
+      <details><summary>What do the three white lights mean?</summary><p>At a meet, three referees judge every lift. A white light means good and a red light means no lift. You need at least two whites for the lift to count, and three whites is the one everyone wants.</p></details>
       <details><summary>Is it only for powerlifters?</summary><p>No. Anyone who wants to get stronger is welcome, whatever sport you play.</p></details>
       <details><summary>How much does it cost?</summary><p>Membership is <span class="edit">[$X per year]</span>. Meet entry fees are separate and paid to the meet organizer.</p></details>
     </div>
@@ -910,7 +933,7 @@ footer { text-align: center; }
 </section>
 
 <footer>
-  <div class="wrap">Western Strength · student powerlifting club at Western University · since 2016</div>
+  <div class="wrap"><span class="lights bare" aria-hidden="true"><i></i><i></i><i></i></span><br>Western Strength · student powerlifting club at Western University · since 2016</div>
 </footer>
 
 <script>
@@ -1043,7 +1066,9 @@ function updateAttempts() {
     const load = Object.keys(counts).sort((a, b) => b - a).map(k => `${counts[k]}×${k}`).join(" + ") || "empty bar";
     const d = document.createElement("div");
     d.className = "attempt";
-    d.innerHTML = `<small>${name}</small><b>${fmt(w)}</b><span class="pct">${Math.round(w / max * 100)}% · ${unit}</span><small>Per side: ${load}</small>`;
+    const lit = box.children.length + 1;
+    const dots = [1, 2, 3].map(n => n <= lit ? "<i></i>" : '<i class="off"></i>').join("");
+    d.innerHTML = `<span class="lights bare" aria-hidden="true">${dots}</span><small>${name}</small><b>${fmt(w)}</b><span class="pct">${Math.round(w / max * 100)}% · ${unit}</span><small>Per side: ${load}</small>`;
     box.appendChild(d);
   }
 }
