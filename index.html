@@ -330,7 +330,7 @@ summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; list-style: non
 summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; font-family: var(--mono); color: var(--purple); flex: none; }
 details[open] summary::after { content: "–"; }
-details p { margin-top: 10px; color: var(--muted); }
+#faq details p { margin-top: 10px; color: var(--muted); }
 
 /* Contact */
 .contact { background: var(--contact); color: #fff; }
@@ -472,6 +472,15 @@ section.year { background: transparent; }
 .contact-list > * { padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); text-decoration: none; }
 .contact-list a:hover { background: rgba(255,255,255,.22); }
 footer { text-align: center; }
+
+/* Lifter tools stay folded away until someone asks for them */
+.tools-fold { border: 0; padding: 0; }
+.tools-fold summary { display: flex; gap: 12px; width: fit-content; margin-inline: auto; align-items: center; font-size: 1rem; }
+.tools-fold summary::after { color: inherit; }
+.tools-fold .if-open, .tools-fold[open] .if-closed { display: none; }
+.tools-fold[open] .if-open { display: inline; }
+.tools-fold[open] summary { margin-bottom: 32px; }
+.tools-fold .units { display: flex; margin-inline: auto; }
 
 /* Calendar walk-through: the section pins, every month stays on screen, and scrolling lights them up one by one */
 #events.pinned { height: calc(100svh + 8 * 40svh); padding-block: 0; }
@@ -675,11 +684,13 @@ footer { text-align: center; }
   <div class="wrap">
     <div class="section-head">
       <h2>Plate math &amp; meet prep</h2>
-      <p>Load the bar, plan your three attempts and score your total. Switch units once and every tool follows.</p>
-      <div class="units" role="group" aria-label="Units">
-        <button type="button" id="unit-kg" aria-pressed="true">KG</button>
-        <button type="button" id="unit-lb" aria-pressed="false">LB</button>
-      </div>
+      <p>For anyone getting ready for a meet: load the bar, plan your three attempts and score your total.</p>
+    </div>
+    <details class="tools-fold" id="tools-fold">
+    <summary class="btn btn-ghost"><span class="if-closed">Show lifter tools</span><span class="if-open">Hide lifter tools</span></summary>
+    <div class="units" role="group" aria-label="Units">
+      <button type="button" id="unit-kg" aria-pressed="true">KG</button>
+      <button type="button" id="unit-lb" aria-pressed="false">LB</button>
     </div>
     <div class="calc">
       <div class="label">Plate math</div>
@@ -741,6 +752,7 @@ footer { text-align: center; }
         <p class="tool-note">DOTS adjusts your total for bodyweight, so lifters in different classes can compare. Meets use it to pick best overall lifter.</p>
       </div>
     </div>
+    </details>
   </div>
 </section>
 
@@ -1121,6 +1133,15 @@ const RECORDS = {
     if (li.dataset.m < key) li.classList.add("past");
     else if (li.dataset.m === key) li.classList.add("now");
   });
+})();
+
+// Lifter tools: open the fold when a link or the address points at them
+(function () {
+  const fold = document.getElementById("tools-fold");
+  function openIfLinked() { if (location.hash === "#plates") fold.open = true; }
+  document.querySelectorAll('a[href="#plates"]').forEach(a => a.addEventListener("click", () => { fold.open = true; }));
+  addEventListener("hashchange", openIfLinked);
+  openIfLinked();
 })();
 
 // Calendar walk-through: pin the section and light up one more month per stretch of scroll.
