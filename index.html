@@ -567,6 +567,23 @@ footer { text-align: center; }
   #events.pinned .timeline .mo { transform-origin: center bottom; }
 }
 
+/* Each section fills the screen, so the next one stays out of view when you jump here from the menu */
+section.band:not(.year) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-height: calc(100svh - var(--nav-h, 64px)); }
+section.band:not(.year) > .wrap { width: 100%; }
+/* Sections opening on the lights land lower, so the lights sit clear of the menu */
+#records, #join, #team { scroll-margin-top: 28px; }
+#training .stack { gap: 20px; }
+@media (min-width: 821px) {
+  #training .two-col { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(40px, 5vw, 72px); align-items: center; }
+  #training h2 { font-size: clamp(3.5rem, 6.5vw, 6rem); }
+  #training .stack > p { font-size: 1.25rem; }
+  #training .schedule th { font-size: .85rem; padding-block: 14px; }
+  #training .schedule td { font-size: 1.2rem; padding-block: clamp(18px, 3svh, 28px); }
+  #training .schedule td:first-child { font-size: 2rem; }
+  #training .schedule .edit { white-space: nowrap; }
+  #training .schedule .tag { font-size: .85rem; }
+}
+
 /* Top menu: the section you're in */
 #main-nav a[aria-current]:not(.nav-cta) { color: var(--accent); background: rgba(252, 240, 94, .14); opacity: 1; }
 @media (max-width: 820px) { #main-nav a[aria-current]:not(.nav-cta) { background: none; border-bottom-color: var(--accent); } }
