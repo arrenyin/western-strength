@@ -263,9 +263,10 @@ footer .lights { margin-bottom: 12px; }
 
 /* Equation strip: Squat + Bench + Deadlift = Total */
 .equation { display: grid; grid-template-columns: auto auto 1fr; gap: clamp(4px, 1vw, 10px) clamp(12px, 2vw, 24px); margin: 8px 0 56px; }
+#about { padding-top: clamp(40px, 8svh, 96px); }
 .term { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; }
 .term .op { grid-column: 1; font-family: var(--display); font-weight: 900; font-size: clamp(2.2rem, 7vw, 5.5rem); line-height: 1; color: var(--muted); width: 1ch; text-align: center; }
-.term .word { grid-column: 2; font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(3.4rem, 13vw, 9.5rem); line-height: .86; letter-spacing: -.005em;
+.term .word { grid-column: 2; font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(3.4rem, min(13vw, 11svh), 9.5rem); line-height: .86; letter-spacing: -.005em;
   color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.28); transition: color .5s, -webkit-text-stroke-color .5s; }
 .term .sub { font-size: .95rem; color: var(--muted); max-width: 28ch; opacity: 0; transform: translateX(-8px); transition: opacity .5s .1s, transform .5s .1s; align-self: center; }
 .term.lit .word { color: var(--c); -webkit-text-stroke-color: transparent; }
@@ -1155,15 +1156,23 @@ document.getElementById("unit-lb").addEventListener("click", () => setUnit("lb")
   addEventListener("resize", () => { setH(); if (innerWidth > 820) setOpen(false); });
   setH();
 })();
-// Equation strip: each term fills with its plate colour as it scrolls into view
+// Equation strip: once it scrolls into view, the terms fill with their plate colours one after another
 (function () {
   const terms = [...document.querySelectorAll("#equation .term")];
+  const step = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 260;
+  let timers = [], started = false;
   function check() {
-    const line = innerHeight * 0.72;
-    terms.forEach(t => t.classList.toggle("lit", t.getBoundingClientRect().top < line));
+    const inView = terms[0].getBoundingClientRect().top < innerHeight * 0.72;
+    if (inView === started) return;
+    started = inView;
+    timers.forEach(clearTimeout);
+    timers = inView ? terms.map((t, i) => setTimeout(() => t.classList.add("lit"), i * step)) : [];
+    if (!inView) terms.forEach(t => t.classList.remove("lit"));
   }
   addEventListener("scroll", check, { passive: true });
   addEventListener("resize", check);
+  addEventListener("load", check);
+  addEventListener("hashchange", check);
   check();
 })();
 
