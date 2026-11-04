@@ -192,15 +192,6 @@ section.alt .lift { background: var(--chalk); }
     .exec-card:nth-child(3n+2) { animation-range: entry 10% entry 80%; }
     .exec-card:nth-child(3n) { animation-range: entry 20% entry 90%; }
     @keyframes rise { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: none; } }
-
-    /* Calendar: the heading and each month zoom in as the section scrolls up */
-    section.year .section-head { animation-name: cal-zoom; }
-    .timeline { view-timeline: --calendar block; }
-    .timeline > li { animation: cal-zoom linear both; animation-timeline: --calendar; animation-range: cover calc(var(--i) * 3.5%) cover calc(var(--i) * 3.5% + 25%); }
-    .timeline > li:nth-child(1) { --i: 0; } .timeline > li:nth-child(2) { --i: 1; } .timeline > li:nth-child(3) { --i: 2; } .timeline > li:nth-child(4) { --i: 3; }
-    .timeline > li:nth-child(5) { --i: 4; } .timeline > li:nth-child(6) { --i: 5; } .timeline > li:nth-child(7) { --i: 6; } .timeline > li:nth-child(8) { --i: 7; }
-    @media (max-width: 820px) { .timeline > li { animation-timeline: view(); animation-range: entry 0% entry 100%; transform-origin: left center; } }
-    @keyframes cal-zoom { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
   }
 }
 
@@ -481,6 +472,35 @@ section.year { background: transparent; }
 .contact-list > * { padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); text-decoration: none; }
 .contact-list a:hover { background: rgba(255,255,255,.22); }
 footer { text-align: center; }
+
+/* Calendar walk-through: the section pins and scrolling steps through each month */
+#events.pinned { height: calc(100svh + 8 * 45svh); padding-block: 0; }
+#events.pinned .wrap { position: sticky; top: var(--nav-h, 64px); height: calc(100svh - var(--nav-h, 64px)); display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 4vh, 44px); padding-block: 16px; }
+#events.pinned .section-head { margin: 0; animation: none; }
+.cal-rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, 1fr); position: relative; --fill: 0; }
+.cal-rail::before, .cal-rail::after { content: ""; position: absolute; left: 6.25%; right: 6.25%; bottom: 20px; height: 2px; background: var(--glass-line); }
+.cal-rail::after { background: #fff; transform: scaleX(var(--fill)); transform-origin: left; transition: transform .3s; }
+.cal-rail button { all: unset; box-sizing: border-box; width: 100%; min-height: 44px; display: grid; justify-items: center; gap: 10px; padding-bottom: 14px; cursor: pointer; position: relative; z-index: 1; font-family: var(--display); font-weight: 700; font-size: clamp(.95rem, 2.2vw, 1.3rem); text-transform: uppercase; color: var(--muted); transition: color .3s; }
+.cal-rail button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.cal-rail button:hover { color: #fff; }
+.cal-rail i { width: 14px; height: 14px; border-radius: 50%; background: #0e0819; border: 2px solid rgba(255,255,255,.5); transition: transform .3s, background .3s, border-color .3s; }
+.cal-rail .done i { background: #fff; border-color: #fff; }
+.cal-rail .now button { color: var(--accent); }
+.cal-rail .active button { color: #fff; }
+.cal-rail .active i { background: var(--accent); border-color: var(--accent); transform: scale(1.4); }
+#events.pinned .timeline { display: grid; grid-template-columns: minmax(0, 1fr); min-height: clamp(220px, 34vh, 340px); }
+#events.pinned .timeline > li { grid-area: 1 / 1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: center; gap: clamp(20px, 5vw, 72px); padding: 0; opacity: 0; transform: scale(.7); pointer-events: none; transition: opacity .35s, transform .55s cubic-bezier(.16,1,.3,1); }
+#events.pinned .timeline > li.gone { transform: scale(1.25); }
+#events.pinned .timeline > li.active { opacity: 1; transform: none; pointer-events: auto; }
+#events.pinned .timeline > li::before, #events.pinned .timeline .dot { display: none; }
+#events.pinned .timeline .mo { grid-column: 1; grid-row: 1; font-size: clamp(5rem, 16vw, 11rem); line-height: .9; text-transform: uppercase; color: #fff; }
+#events.pinned .timeline > li.now .mo { color: var(--accent); }
+#events.pinned .timeline ul { grid-column: 2; grid-row: 1; gap: 10px; font-size: clamp(1.15rem, 2.4vw, 1.7rem); line-height: 1.3; }
+@media (max-width: 820px) {
+  #events.pinned .timeline > li { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 16px; }
+  #events.pinned .timeline ul { grid-column: 1; grid-row: 2; }
+}
+@media (max-height: 620px) { #events.pinned .section-head p { display: none; } }
 </style>
 
 <header class="nav">
@@ -1095,6 +1115,53 @@ const RECORDS = {
     if (li.dataset.m < key) li.classList.add("past");
     else if (li.dataset.m === key) li.classList.add("now");
   });
+})();
+
+// Calendar walk-through: pin the section and step through one month per stretch of scroll.
+// Without JS, or with reduced motion on, it stays the plain month-by-month list.
+(function () {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const section = document.getElementById("events");
+  const stuck = section.querySelector(".wrap");
+  const timeline = document.getElementById("timeline");
+  const months = [...timeline.children];
+  const rail = document.createElement("ol");
+  rail.className = "cal-rail";
+  rail.setAttribute("aria-label", "Jump to a month");
+  function range() { return section.offsetHeight - stuck.offsetHeight; }
+  function navH() { return document.querySelector("header.nav").offsetHeight; }
+  months.forEach((li, i) => {
+    const item = document.createElement("li");
+    if (li.classList.contains("now")) item.classList.add("now");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.innerHTML = `<span>${li.querySelector(".mo").textContent}</span><i></i>`;
+    btn.addEventListener("click", () => {
+      const top = section.getBoundingClientRect().top + scrollY - navH();
+      scrollTo({ top: top + range() * (i + .5) / months.length, behavior: "smooth" });
+    });
+    item.appendChild(btn);
+    rail.appendChild(item);
+  });
+  timeline.before(rail);
+  section.classList.add("pinned");
+  let current = -1;
+  function update() {
+    const p = Math.min(1, Math.max(0, (navH() - section.getBoundingClientRect().top) / range()));
+    const i = Math.min(months.length - 1, Math.floor(p * months.length));
+    if (i === current) return;
+    current = i;
+    rail.style.setProperty("--fill", i / (months.length - 1));
+    months.forEach((li, n) => {
+      li.classList.toggle("active", n === i);
+      li.classList.toggle("gone", n < i);
+      rail.children[n].classList.toggle("active", n === i);
+      rail.children[n].classList.toggle("done", n < i);
+    });
+  }
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  update();
 })();
 
 // Exec cards: tap to reveal bio
