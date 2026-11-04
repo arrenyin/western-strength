@@ -32,11 +32,11 @@ For 2026–27 the club describes its direction as moving from "a club at Western
 - Announcements go out on Instagram (@westernstrength) and in the team WhatsApp group.
 - The 2026–27 calendar covers the AGM, Halloween Lift, Bar Night, seminars, Meet Prep Clinic and Mock Lift, the Collegiate Classic (Feb 27, 2027), a joint event with the rock climbing club, and the End of Year Social.
 - The Collegiate Classic is a full 3-lift meet: OPA membership required, 50-lifter cap, $135 entry, Ramada by Wyndham London, register by Jan 27, 2027.
-- The site is maintained through Claude Code by a non-technical exec. Edits are pushed to GitHub and auto-deploy to Netlify (https://westernstrength.netlify.app/).
+- The site is maintained through Claude Code by a non-technical exec. Edits are pushed to GitHub and auto-deploy to Cloudflare (https://western-strength.arrenwes.workers.dev/).
 
 ## Capabilities and Constraints
 
-- The site is a single static `index.html` with inline CSS and JS, deployed on Netlify from the `main` branch. It has no build step and no Node.
+- The site is a single static `index.html` with inline CSS and JS, deployed on Cloudflare Workers from the `main` branch. It has no build step, and `.assetsignore` keeps project notes off the site.
 - It has these sections: about (the squat + bench + deadlift = total strip), record board, training times, events calendar, how to join, the club's meet with a countdown, lifter tools (plate math in kg/lb, attempt planner, DOTS), exec team, FAQ and contact.
 - The lifter tools exist, but the user didn't make them a binding requirement.
 - **Undecided or missing facts** (they show on the site as placeholders and must not be invented):
