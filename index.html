@@ -576,6 +576,12 @@ footer { text-align: center; }
   @keyframes cal-pop-small { 0% { transform: scale(1); } 45% { transform: scale(1.45); } 100% { transform: scale(1.2); } }
 }
 @media (max-height: 620px) { #events.pinned .section-head p { display: none; } }
+/* Across the page each month is centred on its dot, and the line runs dot to dot */
+@media (min-width: 821px) {
+  .timeline > li { justify-items: center; text-align: center; padding: 0 6px; }
+  .timeline > li::before, #events.pinned .timeline > li::after { left: 50%; right: auto; width: 100%; }
+  #events.pinned .timeline .mo { transform-origin: center bottom; }
+}
 </style>
 
 <header class="nav">
@@ -1218,15 +1224,6 @@ const RECORDS = {
     if (li.dataset.m < key) li.classList.add("past");
     else if (li.dataset.m === key) li.classList.add("now");
   });
-})();
-
-// Lifter tools: open the fold when a link or the address points at them
-(function () {
-  const fold = document.getElementById("tools-fold");
-  function openIfLinked() { if (location.hash === "#plates") fold.open = true; }
-  document.querySelectorAll('a[href="#plates"]').forEach(a => a.addEventListener("click", () => { fold.open = true; }));
-  addEventListener("hashchange", openIfLinked);
-  openIfLinked();
 })();
 
 // Calendar walk-through: pin the section and light up one more month per stretch of scroll.
