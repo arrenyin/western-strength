@@ -629,6 +629,7 @@ section.band:not(.year) > .wrap { width: 100%; }
 .pr-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; max-width: 760px; margin-inline: auto; border: 1px solid var(--glass-line); border-radius: var(--radius); }
 .pr-form label, .pr-field { display: grid; gap: 6px; align-content: start; font-size: .95rem; font-weight: 700; }
 .pr-form input:not([type="checkbox"]), .pr-form select { width: 100%; font: inherit; font-weight: 500; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--input-line); background: var(--input-bg); color: var(--input-fg); }
+.pr-form input::placeholder { color: var(--muted); }
 .pr-wide { grid-column: 1 / -1; }
 .pr-form .pr-consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; color: var(--muted); }
 .pr-consent input { width: 20px; height: 20px; flex: none; margin-top: 3px; accent-color: var(--orchid); }
