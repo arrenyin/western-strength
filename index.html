@@ -1571,7 +1571,7 @@ update(); updateAttempts(); updateDots();
     const maps = crestMaps(img);
     const envMap = room(renderer);
     const face = new THREE.MeshStandardMaterial({ color: 0xe6e3ee, metalness: .82, roughness: .34, normalMap: maps.normal, alphaMap: maps.alpha, alphaTest: .5, envMap, envMapIntensity: .12 });
-    const edge = new THREE.MeshStandardMaterial({ color: 0x1e0f35, metalness: .6, roughness: .55, alphaMap: maps.alpha, alphaTest: .5, envMap, envMapIntensity: .12 });
+    const edge = new THREE.MeshBasicMaterial({ color: 0x1e0f35, alphaMap: maps.alpha, alphaTest: .5 });
     const plane = new THREE.PlaneGeometry(1, 1);
     const rig = new THREE.Group();
     const crest = new THREE.Group();
@@ -1641,7 +1641,6 @@ update(); updateAttempts(); updateDots();
     function settle() {
       const lit = lights.reduce((sum, l) => sum + l.level, 0) / 3;
       face.envMapIntensity = .12 + lit * .95;
-      edge.envMapIntensity = .12 + lit * .5;
       chalkMat.opacity = lit * .4;
     }
 
