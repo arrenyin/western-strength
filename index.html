@@ -525,6 +525,8 @@ section.band:not(.year) > .wrap { width: 100%; }
 /* Sections opening on the lights land lower, so the lights sit clear of the menu */
 #records, #join, #team { scroll-margin-top: 28px; }
 #training .stack { gap: 20px; }
+#training .training-tools { margin-top: clamp(40px, 6svh, 72px); padding-top: clamp(32px, 5svh, 56px); border-top: 1px solid var(--glass-line); }
+#training .training-tools .section-head { margin-bottom: 24px; }
 @media (min-width: 821px) {
   #training .two-col { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(40px, 5vw, 72px); align-items: center; }
   #training h2 { font-size: clamp(3.5rem, 6.5vw, 6rem); }
@@ -637,7 +639,6 @@ footer .lights { margin-bottom: 12px; }
         <li><a href="#events">Events</a></li>
         <li><a class="nav-cta" href="#join">Join</a></li>
         <li><a href="#meet">Our meet</a></li>
-        <li><a href="#plates">Plate math</a></li>
         <li><a href="#team">Exec team</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
@@ -749,94 +750,24 @@ footer .lights { margin-bottom: 12px; }
 <section class="band alt" id="training">
   <div class="wrap two-col">
     <div class="stack">
-      <h2>Training times</h2>
-      <p>Come to any session. Bring a water bottle and flat shoes. We have chalk and belts to share.</p>
-      <p><strong>Where:</strong> <span class="edit">[Gym name and room]</span></p>
-    </div>
-    <div class="table-scroll">
-      <table class="schedule">
-        <thead><tr><th>Day</th><th>Time</th><th>Session</th></tr></thead>
-        <tbody>
-          <tr><td>Mon</td><td><span class="edit">[6:00–8:00 pm]</span></td><td>Squat + accessories <span class="tag">All levels</span></td></tr>
-          <tr><td>Wed</td><td><span class="edit">[6:00–8:00 pm]</span></td><td>Bench + technique clinic <span class="tag">Beginners welcome</span></td></tr>
-          <tr><td>Fri</td><td><span class="edit">[5:00–7:00 pm]</span></td><td>Deadlift + meet prep</td></tr>
-          <tr><td>Sat</td><td><span class="edit">[11:00 am–1:00 pm]</span></td><td>Open gym</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<section class="band year" id="events">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Our year ahead</h2>
-      <p>Our 2026–27 calendar: lifts, seminars, socials and our own meet. Exact dates go up on Instagram and in the group chat.</p>
-    </div>
-    <ol class="timeline" id="timeline">
-      <li data-m="2026-09"><span class="mo">Sep</span><span class="dot"></span><ul><li>Welcome back</li></ul></li>
-      <li data-m="2026-10"><span class="mo">Oct</span><span class="dot"></span><ul><li>AGM</li><li>Halloween Lift · Oct 28</li></ul></li>
-      <li data-m="2026-11"><span class="mo">Nov</span><span class="dot"></span><ul><li>Bar Night</li><li>Seminar</li><li>Group Lift</li></ul></li>
-      <li data-m="2026-12"><span class="mo">Dec</span><span class="dot"></span><ul><li>Meet Prep Clinic &amp; Mock Lift</li><li>Seminar</li></ul></li>
-      <li data-m="2027-01"><span class="mo">Jan</span><span class="dot"></span><ul><li>New Year Open Lift</li><li>Seminar</li><li>Social Night</li></ul></li>
-      <li data-m="2027-02"><span class="mo">Feb</span><span class="dot"></span><ul><li>Athlete check-ins</li><li class="star">Western Strength Collegiate Classic · Feb 27</li></ul></li>
-      <li data-m="2027-03"><span class="mo">Mar</span><span class="dot"></span><ul><li>Joint event with the rock climbing club</li><li>Inter-university lift (TBC)</li></ul></li>
-      <li data-m="2027-04"><span class="mo">Apr</span><span class="dot"></span><ul><li>End of Year Social</li></ul></li>
-    </ol>
-  </div>
-</section>
-
-<div class="lift-break" aria-hidden="true"><span class="lights"><i></i><i></i><i></i></span></div>
-
-<section class="band" id="join">
-  <div class="wrap two-col">
-    <div class="stack">
-      <h2>How to join</h2>
-      <p>You don't need any lifting experience. If you've never touched a barbell, the Wednesday clinic is the place to start.</p>
-      <p><strong>Membership fee:</strong> <span class="edit">[$X per year]</span></p>
-    </div>
-    <ol class="steps">
-      <li><div><strong>Sign up</strong><span>Buy a UWO team membership on <a href="https://campus.hellorubric.com/?tab=memberships&amp;s=16209">Rubric</a>.</span></div></li>
-      <li><div><strong>Sign the waiver</strong><span>Every member signs the club waiver before training: <span class="edit">[waiver link]</span>.</span></div></li>
-      <li><div><strong>Stay in the loop</strong><span>Follow <a href="https://www.instagram.com/westernstrength/">@westernstrength</a> on Instagram and join the team <a href="https://chat.whatsapp.com/K4Cn4kfYyhP64gcQB5xmCX?mode=gi_t">WhatsApp group chat</a> for announcements and schedule changes.</span></div></li>
-      <li><div><strong>Come to a session</strong><span>Introduce yourself to an exec. We'll show you around and help you warm up.</span></div></li>
-      <li><div><strong>Compete (if you want)</strong><span>When you're ready, we'll help you pick a meet, plan your attempts and handle you on the day.</span></div></li>
-    </ol>
-  </div>
-</section>
-
-<section class="band alt" id="meet">
-  <div class="wrap two-col">
-    <div class="stack">
-      <h2>Western Strength Collegiate Classic 2027</h2>
-      <p>Our own meet, sanctioned by the Ontario Powerlifting Association (OPA). It's a full 3-lift meet with a cap of 50 lifters, so register early.</p>
-      <div class="countdown" aria-live="polite">
-        <div class="cd"><b id="cd-reg">–</b><span>Days to register</span></div>
-        <div class="cd"><b id="cd-meet">–</b><span>Days to meet day</span></div>
-      </div>
-      <div class="cta-row"><a class="btn btn-primary" href="https://www.ontariopowerlifting.org/event/western-strength-collegiate-classic-2027/">Meet details &amp; registration</a></div>
+      <h2>Training</h2>
+      <p>We train together every Saturday at Skywolf Barbell. Bring a water bottle and flat shoes. We have chalk and belts to share.</p>
     </div>
     <div class="table-scroll">
       <table class="schedule meet-card">
         <tbody>
-          <tr><th>Meet day</th><td>Saturday, February 27, 2027</td></tr>
-          <tr><th>Register by</th><td>January 27, 2027</td></tr>
-          <tr><th>Weigh-ins</th><td>AM session 7:00 am · PM session 1:00 pm <span class="tag">Tentative</span></td></tr>
-          <tr><th>Entry</th><td>$135 (3-lift), non-refundable</td></tr>
-          <tr><th>Who can enter</th><td>Anyone with an OPA membership</td></tr>
-          <tr><th>Lifter cap</th><td>50</td></tr>
-          <tr><th>Venue</th><td>Ramada by Wyndham London, 817 Exeter Rd, London, ON</td></tr>
+          <tr><th>Day</th><td>Every Saturday</td></tr>
+          <tr><th>Time</th><td><span class="edit">[Start–end time]</span></td></tr>
+          <tr><th>Where</th><td><a href="https://www.skywolfbarbell.com/" target="_blank" rel="noopener">Skywolf Barbell</a>, London</td></tr>
+          <tr><th>Who</th><td>Every level <span class="tag">Beginners welcome</span></td></tr>
         </tbody>
       </table>
     </div>
   </div>
-</section>
-
-<section class="band" id="plates">
-  <div class="wrap">
+  <div class="wrap training-tools">
     <div class="section-head">
-      <h2>Plate math &amp; meet prep</h2>
-      <p>For anyone getting ready for a meet: load the bar, plan your three attempts and score your total.</p>
+      <h3>Plate math &amp; meet prep</h3>
+      <p>Getting ready for a meet? Load the bar, plan your three attempts and score your total.</p>
     </div>
     <details class="tools-fold" id="tools-fold">
     <summary class="btn btn-ghost"><span class="if-closed">Show lifter tools</span><span class="if-open">Hide lifter tools</span></summary>
@@ -905,6 +836,71 @@ footer .lights { margin-bottom: 12px; }
       </div>
     </div>
     </details>
+  </div>
+</section>
+
+<section class="band year" id="events">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Our year ahead</h2>
+      <p>Our 2026–27 calendar: lifts, seminars, socials and our own meet. Exact dates go up on Instagram and in the group chat.</p>
+    </div>
+    <ol class="timeline" id="timeline">
+      <li data-m="2026-09"><span class="mo">Sep</span><span class="dot"></span><ul><li>Welcome back</li></ul></li>
+      <li data-m="2026-10"><span class="mo">Oct</span><span class="dot"></span><ul><li>AGM</li><li>Halloween Lift · Oct 28</li></ul></li>
+      <li data-m="2026-11"><span class="mo">Nov</span><span class="dot"></span><ul><li>Bar Night</li><li>Seminar</li><li>Group Lift</li></ul></li>
+      <li data-m="2026-12"><span class="mo">Dec</span><span class="dot"></span><ul><li>Meet Prep Clinic &amp; Mock Lift</li><li>Seminar</li></ul></li>
+      <li data-m="2027-01"><span class="mo">Jan</span><span class="dot"></span><ul><li>New Year Open Lift</li><li>Seminar</li><li>Social Night</li></ul></li>
+      <li data-m="2027-02"><span class="mo">Feb</span><span class="dot"></span><ul><li>Athlete check-ins</li><li class="star">Western Strength Collegiate Classic · Feb 27</li></ul></li>
+      <li data-m="2027-03"><span class="mo">Mar</span><span class="dot"></span><ul><li>Joint event with the rock climbing club</li><li>Inter-university lift (TBC)</li></ul></li>
+      <li data-m="2027-04"><span class="mo">Apr</span><span class="dot"></span><ul><li>End of Year Social</li></ul></li>
+    </ol>
+  </div>
+</section>
+
+<div class="lift-break" aria-hidden="true"><span class="lights"><i></i><i></i><i></i></span></div>
+
+<section class="band" id="join">
+  <div class="wrap two-col">
+    <div class="stack">
+      <h2>How to join</h2>
+      <p>You don't need any lifting experience. If you've never touched a barbell, Saturday training is the place to start.</p>
+      <p><strong>Membership fee:</strong> <span class="edit">[$X per year]</span></p>
+    </div>
+    <ol class="steps">
+      <li><div><strong>Sign up</strong><span>Buy a UWO team membership on <a href="https://campus.hellorubric.com/?tab=memberships&amp;s=16209">Rubric</a>.</span></div></li>
+      <li><div><strong>Sign the waiver</strong><span>Every member signs the club waiver before training: <span class="edit">[waiver link]</span>.</span></div></li>
+      <li><div><strong>Stay in the loop</strong><span>Follow <a href="https://www.instagram.com/westernstrength/">@westernstrength</a> on Instagram and join the team <a href="https://chat.whatsapp.com/K4Cn4kfYyhP64gcQB5xmCX?mode=gi_t">WhatsApp group chat</a> for announcements and schedule changes.</span></div></li>
+      <li><div><strong>Come to a session</strong><span>Introduce yourself to an exec. We'll show you around and help you warm up.</span></div></li>
+      <li><div><strong>Compete (if you want)</strong><span>When you're ready, we'll help you pick a meet, plan your attempts and handle you on the day.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt" id="meet">
+  <div class="wrap two-col">
+    <div class="stack">
+      <h2>Western Strength Collegiate Classic 2027</h2>
+      <p>Our own meet, sanctioned by the Ontario Powerlifting Association (OPA). It's a full 3-lift meet with a cap of 50 lifters, so register early.</p>
+      <div class="countdown" aria-live="polite">
+        <div class="cd"><b id="cd-reg">–</b><span>Days to register</span></div>
+        <div class="cd"><b id="cd-meet">–</b><span>Days to meet day</span></div>
+      </div>
+      <div class="cta-row"><a class="btn btn-primary" href="https://www.ontariopowerlifting.org/event/western-strength-collegiate-classic-2027/">Meet details &amp; registration</a></div>
+    </div>
+    <div class="table-scroll">
+      <table class="schedule meet-card">
+        <tbody>
+          <tr><th>Meet day</th><td>Saturday, February 27, 2027</td></tr>
+          <tr><th>Register by</th><td>January 27, 2027</td></tr>
+          <tr><th>Weigh-ins</th><td>AM session 7:00 am · PM session 1:00 pm <span class="tag">Tentative</span></td></tr>
+          <tr><th>Entry</th><td>$135 (3-lift), non-refundable</td></tr>
+          <tr><th>Who can enter</th><td>Anyone with an OPA membership</td></tr>
+          <tr><th>Lifter cap</th><td>50</td></tr>
+          <tr><th>Venue</th><td>Ramada by Wyndham London, 817 Exeter Rd, London, ON</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 

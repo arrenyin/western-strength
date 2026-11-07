@@ -27,7 +27,7 @@ For 2026–27 the club describes its direction as moving from "a club at Western
 
 ## Operating Context
 
-- The club meets every two weeks and runs weekly training sessions. Day and time placeholders are on the site and haven't been confirmed.
+- The club meets every two weeks. Team training is on Saturdays only, at Skywolf Barbell in London (also a sponsor). The start and end time isn't confirmed yet.
 - Membership is bought as a UWO team membership on Rubric, and every member signs the club waiver.
 - Announcements go out on Instagram (@westernstrength) and in the team WhatsApp group.
 - The 2026–27 calendar covers the AGM, Halloween Lift, Bar Night, seminars, Meet Prep Clinic and Mock Lift, the Collegiate Classic (Feb 27, 2027), a joint event with the rock climbing club, and the End of Year Social.
@@ -38,11 +38,10 @@ For 2026–27 the club describes its direction as moving from "a club at Western
 
 - The site is a static `index.html` with inline CSS and JS, deployed on Cloudflare Workers from the `main` branch with no build step. `.assetsignore` keeps project notes and server code off the site.
 - The lifter board is the one dynamic part: `worker/index.js` and a Cloudflare D1 database hold PR submissions. Lifters submit from the board, execs approve at `/exec` with a password, and exact bodyweight is never shown publicly. Rejected and replaced entries are deleted.
-- It has these sections: about (the squat + bench + deadlift = total strip), lifter board (ranked by DOTS, filterable by weight class), training times, events calendar, how to join, the club's meet with a countdown, lifter tools (plate math in kg/lb, attempt planner, DOTS), exec team, FAQ and contact.
+- It has these sections: about (the squat + bench + deadlift = total strip), lifter board (ranked by DOTS, filterable by weight class), training (Saturday details, with the lifter tools folded underneath: plate math in kg/lb, attempt planner, DOTS), events calendar, how to join, the club's meet with a countdown, exec team, FAQ and contact.
 - The lifter tools exist, but the user didn't make them a binding requirement.
 - **Undecided or missing facts** (they show on the site as placeholders and must not be invented):
-  - gym name and room
-  - training days and times
+  - Saturday training start and end time
   - membership fee
   - waiver link
   - club email
@@ -54,7 +53,7 @@ For 2026–27 the club describes its direction as moving from "a club at Western
 ## Brand Commitments
 
 - **Name:** Western Strength.
-- **Colour:** stays in Western University's purples.
+- **Colour:** near-black with Western Purple #4F2683 as light (the crest's glow, cards, buttons), plus white and silver. No yellow outside real plate colours.
 - **Mark:** the WS laurel crest is the main mark.
 - **Voice:** beginner-friendly. Copy never assumes lifting experience, and powerlifting terms are explained when they come up.
 
