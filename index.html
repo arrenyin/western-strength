@@ -559,6 +559,21 @@ section.band:not(.year) > .wrap { width: 100%; }
   .hero .cta-row { justify-content: center; }
 }
 
+/* Sponsors. Names for now; swap in logos once sponsors send them */
+.sponsors { padding-block: clamp(48px, 7vw, 80px) clamp(16px, 3vw, 32px); }
+.sponsors h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); text-align: center; margin-bottom: 28px; }
+.sponsor-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--glass-line); }
+.sponsor-list li + li { border-left: 1px solid var(--glass-line); }
+.sponsor-list a { display: grid; gap: 4px; height: 100%; padding: 28px 16px; text-align: center; text-decoration: none; color: var(--ink); transition: background .2s, color .2s; }
+.sponsor-list b { font-family: var(--display); font-weight: 800; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.05; text-transform: uppercase; letter-spacing: .01em; }
+.sponsor-list span { font-size: .95rem; color: var(--muted); }
+.sponsor-list a:hover { background: rgba(255, 255, 255, .04); color: var(--accent); }
+@media (max-width: 720px) {
+  .sponsor-list { grid-template-columns: minmax(0, 1fr); }
+  .sponsor-list li + li { border-left: 0; border-top: 1px solid var(--glass-line); }
+  .sponsor-list a { padding-block: 20px; }
+}
+
 /* Top menu: the section you're in */
 #main-nav a[aria-current]:not(.nav-cta) { color: var(--accent); background: rgba(252, 240, 94, .14); opacity: 1; }
 @media (max-width: 820px) { #main-nav a[aria-current]:not(.nav-cta) { background: none; border-bottom-color: var(--accent); } }
@@ -949,6 +964,17 @@ section.band:not(.year) > .wrap { width: 100%; }
       <a href="https://linktr.ee/westernstrength2627">All links</a>
       <span>Email: <span class="edit">[club email]</span></span>
     </div>
+  </div>
+</section>
+
+<section class="sponsors" aria-labelledby="sponsors-title">
+  <div class="wrap">
+    <h2 id="sponsors-title">Our sponsors</h2>
+    <ul class="sponsor-list">
+      <li><a href="https://www.sbdapparel.ca/" target="_blank" rel="sponsored noopener"><b>SBD Apparel Canada</b><span>Powerlifting gear</span></a></li>
+      <li><a href="https://www.skywolfbarbell.com/" target="_blank" rel="sponsored noopener"><b>Skywolf Barbell</b><span>Strength gym in London</span></a></li>
+      <li><a href="https://shop.spartan.com/pages/nutrition" target="_blank" rel="sponsored noopener"><b>Spartan Nutrition</b><span>Supplements</span></a></li>
+    </ul>
   </div>
 </section>
 
@@ -1550,12 +1576,19 @@ update(); updateAttempts(); updateDots();
     layout();
     new ResizeObserver(() => { layout(); if (still) draw(); }).observe(hero);
 
-    let targetX = 0, targetY = 0, tiltX = 0, tiltY = 0;
+    // Hovering over the crest turns it to face the cursor and moves a soft light with it
+    let targetX = 0, targetY = 0, tiltX = 0, tiltY = 0, hovering = 0, hoverMix = 0;
+    const cursorLamp = new THREE.PointLight(0xffffff, 0);
+    rig.add(cursorLamp);
     addEventListener("pointermove", e => {
       if (e.pointerType !== "mouse") return;
-      targetX = (e.clientX / innerWidth - .5) * 2;
-      targetY = (e.clientY / innerHeight - .5) * 2;
+      const r = spot.getBoundingClientRect();
+      const x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+      hovering = Math.abs(x) <= 1 && Math.abs(y) <= 1 ? 1 : 0;
+      targetX = hovering * x;
+      targetY = hovering * y;
     }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => { hovering = targetX = targetY = 0; });
 
     function setLight(light, level) {
       light.level = level;
@@ -1594,10 +1627,13 @@ update(); updateAttempts(); updateDots();
         if (t > 0 && l.level < 1) setLight(l, Math.min(1, 1 - (1 - t) ** 3));
       });
       settle();
-      tiltX += (targetX - tiltX) * .05;
-      tiltY += (targetY - tiltY) * .05;
-      crest.rotation.y = Math.sin(time * .35) * .2 + tiltX * .32;
-      crest.rotation.x = Math.sin(time * .27) * .05 + tiltY * .18;
+      tiltX += (targetX - tiltX) * .1;
+      tiltY += (targetY - tiltY) * .1;
+      hoverMix += (hovering - hoverMix) * .06;
+      crest.rotation.y = Math.sin(time * .35) * .2 * (1 - hoverMix) + tiltX * .6;
+      crest.rotation.x = Math.sin(time * .27) * .05 * (1 - hoverMix) + tiltY * .4;
+      cursorLamp.position.set(tiltX * .5, -tiltY * .5, .6);
+      cursorLamp.intensity = hoverMix * .8;
       for (let i = 0; i < count; i++) {
         let y = positions[i * 3 + 1] + drift[i] * dt * 6;
         if (y > 2.5) y = -2.5;
