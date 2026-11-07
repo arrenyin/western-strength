@@ -358,6 +358,10 @@ body { background: var(--chalk); font-size: 16.5px; -webkit-font-smoothing: anti
 
 header.nav { background: rgba(11, 8, 18, .82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--glass-line); }
 header.nav::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(14,8,25,.62); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
+/* At the top of the page the bar melts into the front page, and only appears once you scroll */
+header.nav, header.nav::before { transition: background-color .3s ease-out, border-color .3s ease-out, opacity .3s ease-out; }
+header.nav.at-top:not(.open) { background-color: transparent; border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+header.nav.at-top:not(.open)::before { opacity: 0; }
 html { scroll-padding-top: calc(var(--nav-h, 64px) + 16px); }
 .nav-actions { display: none; }
 header.nav .wrap { padding-block: 14px; }
@@ -1241,6 +1245,9 @@ document.getElementById("unit-lb").addEventListener("click", () => setUnit("lb")
   header.querySelectorAll("nav a, .nav-actions a").forEach(a => a.addEventListener("click", () => setOpen(false)));
   addEventListener("keydown", e => { if (e.key === "Escape") setOpen(false); });
   addEventListener("resize", () => { setH(); if (innerWidth > 820) setOpen(false); });
+  function setTop() { header.classList.toggle("at-top", scrollY < 8); }
+  addEventListener("scroll", setTop, { passive: true });
+  setTop();
   setH();
 })();
 // Equation strip: once it scrolls into view, the terms fill with their plate colours one after another
@@ -1522,6 +1529,32 @@ update(); updateAttempts(); updateDots();
     return { alpha: toTexture(alphaOut), normal: toTexture(normalOut) };
   }
 
+  // The crest's outline, blurred and tinted Western purple, for the glow behind it
+  const GLOW_SIZE = 2.2;
+  function glowMap(img) {
+    const n = 512, inner = Math.round(n / GLOW_SIZE), pad = (n - inner) / 2;
+    const shape = document.createElement("canvas");
+    shape.width = shape.height = n;
+    const s = shape.getContext("2d");
+    s.drawImage(img, pad, pad, inner, inner);
+    s.globalCompositeOperation = "source-in";
+    s.fillStyle = "#6232a6";
+    s.fillRect(0, 0, n, n);
+    // Blur by shrinking and growing again, which works in every browser
+    let src = shape;
+    for (const size of [128, 40, 14, 40, 128, 256]) {
+      const c = document.createElement("canvas");
+      c.width = c.height = size;
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(src, 0, 0, size, size);
+      src = c;
+    }
+    const tex = new THREE.CanvasTexture(src);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
   function softDot() {
     const c = document.createElement("canvas");
     c.width = c.height = 64;
@@ -1562,39 +1595,38 @@ update(); updateAttempts(); updateDots();
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1, .1, 40);
     camera.position.z = 7;
-    scene.add(new THREE.AmbientLight(0xffffff, .05));
+    scene.add(new THREE.AmbientLight(0xffffff, .15));
 
     const maps = crestMaps(img);
     const envMap = room(renderer);
     const face = new THREE.MeshStandardMaterial({ color: 0xe6e3ee, metalness: .82, roughness: .34, normalMap: maps.normal, alphaMap: maps.alpha, alphaTest: .5, envMap, envMapIntensity: .12 });
-    const edge = new THREE.MeshBasicMaterial({ color: 0x1e0f35, alphaMap: maps.alpha, alphaTest: .5 });
+    const front = new THREE.Color(0x3a1c63), back = new THREE.Color(0x0b0812);
     const plane = new THREE.PlaneGeometry(1, 1);
     const rig = new THREE.Group();
     const crest = new THREE.Group();
     crest.scale.setScalar(.94);
     crest.add(new THREE.Mesh(plane, face));
     for (let i = 1; i <= 22; i++) {
+      const edge = new THREE.MeshBasicMaterial({ color: front.clone().lerp(back, Math.pow(i / 22, .7)), alphaMap: maps.alpha, alphaTest: .5 });
       const layer = new THREE.Mesh(plane, edge);
       layer.position.z = -i * .0045;
       crest.add(layer);
     }
     rig.add(crest);
-    // A purple wall behind the crest that only shows where the lights reach it
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.MeshStandardMaterial({ color: 0x4f2683, roughness: 1, metalness: 0 }));
-    wall.position.z = -1.2;
-    rig.add(wall);
+    // Western purple light glowing out from behind the crest, in the crest's own shape
+    const glowMat = new THREE.MeshBasicMaterial({ map: glowMap(img), transparent: true, opacity: 0, depthWrite: false });
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(GLOW_SIZE, GLOW_SIZE), glowMat);
+    glow.position.z = -.35;
+    rig.add(glow);
     scene.add(rig);
 
     // Three white lights, off-screen, that come on one at a time
     const dot = softDot();
     const lights = [-.6, 0, .6].map(x => {
-      const lamp = new THREE.PointLight(0xffffff, 0, 3, 1);
+      const lamp = new THREE.PointLight(0xffffff, 0);
       lamp.position.set(x, .55, .75);
-      // Each light also spills onto the wall behind the crest
-      const spill = new THREE.PointLight(0xffffff, 0, 3, 2);
-      spill.position.set(x * 1.2, .3, -.6);
-      rig.add(lamp, spill);
-      return { lamp, spill, level: 0 };
+      rig.add(lamp);
+      return { lamp, level: 0 };
     });
 
     // Chalk in the air
@@ -1616,8 +1648,6 @@ update(); updateAttempts(); updateDots();
       const k = 2 * camera.position.z * Math.tan(camera.fov * Math.PI / 360) / box.height;
       rig.position.set((r.left + r.width / 2 - box.left - box.width / 2) * k, -(r.top + r.height / 2 - box.top - box.height / 2) * k, 0);
       rig.scale.setScalar(Math.min(r.width, r.height) * k);
-      // Light reach is measured in the scene, so it scales with the crest
-      lights.forEach(l => { l.lamp.distance = 1.6 * rig.scale.x; l.spill.distance = 1.5 * rig.scale.x; });
     }
     layout();
     new ResizeObserver(() => { layout(); if (still) draw(); }).observe(hero);
@@ -1638,8 +1668,7 @@ update(); updateAttempts(); updateDots();
 
     function setLight(light, level) {
       light.level = level;
-      light.lamp.intensity = level * 3;
-      light.spill.intensity = level * .8;
+      light.lamp.intensity = level * 1.5;
     }
     function draw() {
       renderer.render(scene, camera);
@@ -1648,6 +1677,7 @@ update(); updateAttempts(); updateDots();
       const lit = lights.reduce((sum, l) => sum + l.level, 0) / 3;
       face.envMapIntensity = .12 + lit * .95;
       chalkMat.opacity = lit * .4;
+      glowMat.opacity = lit;
     }
 
     hero.classList.add("live");
@@ -1677,7 +1707,7 @@ update(); updateAttempts(); updateDots();
       crest.rotation.y = Math.sin(time * .35) * .2 * (1 - hoverMix) + tiltX * .6;
       crest.rotation.x = Math.sin(time * .27) * .05 * (1 - hoverMix) + tiltY * .4;
       cursorLamp.position.set(tiltX * .5, -tiltY * .5, .6);
-      cursorLamp.intensity = hoverMix * .8;
+      cursorLamp.intensity = hoverMix * .3;
       for (let i = 0; i < count; i++) {
         let y = positions[i * 3 + 1] + drift[i] * dt * 6;
         if (y > 2.5) y = -2.5;
