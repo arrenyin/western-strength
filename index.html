@@ -1400,7 +1400,7 @@ document.querySelectorAll(".exec-card").forEach(card => {
 
 update(); updateAttempts(); updateDots();
 
-// Front page 3D scene: the crest lit up by three white lights, one at a time
+// Front page 3D scene: the crest lit up by three unseen white lights, one at a time
 (function () {
   const hero = document.querySelector(".hero");
   const canvas = document.querySelector(".hero-scene");
@@ -1528,8 +1528,7 @@ update(); updateAttempts(); updateDots();
     const plane = new THREE.PlaneGeometry(1, 1);
     const rig = new THREE.Group();
     const crest = new THREE.Group();
-    crest.position.y = -.07;
-    crest.scale.setScalar(.84);
+    crest.scale.setScalar(.94);
     crest.add(new THREE.Mesh(plane, face));
     for (let i = 1; i <= 22; i++) {
       const layer = new THREE.Mesh(plane, edge);
@@ -1539,18 +1538,13 @@ update(); updateAttempts(); updateDots();
     rig.add(crest);
     scene.add(rig);
 
-    // The three judges' lights
+    // Three white lights, off-screen, that come on one at a time
     const dot = softDot();
-    const lights = [-.2, 0, .2].map(x => {
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(.024, 24, 16), new THREE.MeshBasicMaterial({ color: 0x2a2140, toneMapped: false }));
-      orb.position.set(x * .7, .43, .1);
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
-      halo.scale.setScalar(.36);
-      orb.add(halo);
+    const lights = [-.6, 0, .6].map(x => {
       const lamp = new THREE.PointLight(0xffffff, 0);
-      lamp.position.set(x * 3, .55, .75);
-      rig.add(orb, lamp);
-      return { orb, halo, lamp, level: 0 };
+      lamp.position.set(x, .55, .75);
+      rig.add(lamp);
+      return { lamp, level: 0 };
     });
 
     // Chalk in the air
@@ -1593,8 +1587,6 @@ update(); updateAttempts(); updateDots();
     function setLight(light, level) {
       light.level = level;
       light.lamp.intensity = level * 1.5;
-      light.halo.material.opacity = level;
-      light.orb.material.color.setHex(0x2a2140).lerp(new THREE.Color(0xffffff), level);
     }
     function draw() {
       renderer.render(scene, camera);
