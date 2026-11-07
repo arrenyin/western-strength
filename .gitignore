@@ -2,3 +2,6 @@
 .claude/
 .impeccable/config.local.json
 .impeccable/hook.cache.json
+.dev.vars
+.wrangler/
+node_modules/

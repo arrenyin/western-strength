@@ -36,8 +36,9 @@ For 2026–27 the club describes its direction as moving from "a club at Western
 
 ## Capabilities and Constraints
 
-- The site is a single static `index.html` with inline CSS and JS, deployed on Cloudflare Workers from the `main` branch. It has no build step, and `.assetsignore` keeps project notes off the site.
-- It has these sections: about (the squat + bench + deadlift = total strip), record board, training times, events calendar, how to join, the club's meet with a countdown, lifter tools (plate math in kg/lb, attempt planner, DOTS), exec team, FAQ and contact.
+- The site is a static `index.html` with inline CSS and JS, deployed on Cloudflare Workers from the `main` branch with no build step. `.assetsignore` keeps project notes and server code off the site.
+- The lifter board is the one dynamic part: `worker/index.js` and a Cloudflare D1 database hold PR submissions. Lifters submit from the board, execs approve at `/exec` with a password, and exact bodyweight is never shown publicly. Rejected and replaced entries are deleted.
+- It has these sections: about (the squat + bench + deadlift = total strip), lifter board (ranked by DOTS, filterable by weight class), training times, events calendar, how to join, the club's meet with a countdown, lifter tools (plate math in kg/lb, attempt planner, DOTS), exec team, FAQ and contact.
 - The lifter tools exist, but the user didn't make them a binding requirement.
 - **Undecided or missing facts** (they show on the site as placeholders and must not be invented):
   - gym name and room
@@ -45,7 +46,6 @@ For 2026–27 the club describes its direction as moving from "a club at Western
   - membership fee
   - waiver link
   - club email
-  - club records and achievement counts
   - banner photo
   - exec photos (waiting until all six are in)
 - No custom domain yet. A .ca or .com is under consideration.

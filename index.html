@@ -226,7 +226,7 @@ footer .lights { margin-bottom: 12px; }
     .hero .wrap { animation: hero-out linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
     @keyframes hero-out { to { transform: translateY(-90px); opacity: .25; } }
 
-    .section-head, .record, .ach, .direction, .steps > li, .exec-card, .tool, .calc, #faq details, .cd,
+    .section-head, .record, .direction, .steps > li, .exec-card, .tool, .calc, #faq details, .cd,
     .schedule tbody tr, .contact h2, .contact-list, .pillars .pill {
       animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%;
     }
@@ -275,11 +275,7 @@ footer .lights { margin-bottom: 12px; }
 .record .who { font-weight: 700; font-size: 1.05rem; margin-top: 6px; }
 .record .meta { font-size: .85rem; color: var(--muted); }
 .record.total { background: linear-gradient(160deg, rgba(252,240,94,.12), rgba(255,255,255,.02)); border-color: rgba(252,240,94,.25); }
-.achievements { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px; }
-.ach { min-width: 0; padding: 20px 22px; border-radius: var(--radius); border: 1px dashed var(--glass-line); display: grid; gap: 4px; }
-.ach b { font-family: var(--display); font-weight: 900; font-size: 2.4rem; line-height: 1; color: var(--ink); }
-.ach span:last-child { font-size: .9rem; color: var(--muted); }
-@media (max-width: 900px) { .records, .achievements { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 900px) { .records { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 480px) { .records { grid-template-columns: 1fr; } }
 
 /* Direction + pillars */
@@ -611,6 +607,42 @@ section.band:not(.year) > .wrap { width: 100%; }
   .photo-ring .hero-bar .hb-side { display: none; }
 }
 
+/* Lifter board */
+.board-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 8px; }
+#records .section-head .seg { margin-top: 0; }
+.board-filter select, .pr-form select { font: inherit; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--input-line); background: var(--input-bg); color: var(--input-fg); }
+.board-filter select option, .pr-form select option { background: #1d1233; color: #fff; }
+.board-scroll { margin-top: 18px; overflow-x: auto; }
+.board-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.board-table th, .board-table td { padding: 12px 10px; text-align: right; border-bottom: 1px solid var(--glass-line); white-space: nowrap; }
+.board-table th { font-family: var(--mono); font-size: .75rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.board-table th:nth-child(1), .board-table td:nth-child(1), .board-table th:nth-child(2), .board-table td:nth-child(2) { text-align: left; }
+.board-table td:nth-child(1) { font-family: var(--display); font-weight: 700; font-size: 1.3rem; color: var(--muted); }
+.board-table td:nth-child(2) { font-weight: 700; white-space: normal; }
+.board-table td:last-child { font-family: var(--display); font-weight: 700; font-size: 1.3rem; color: var(--accent); }
+.board-table .meet-tag { margin-left: 8px; font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--purple-soft); color: var(--purple); }
+.board-status { margin: 16px 0 0; text-align: center; color: var(--muted); }
+.board-status:empty { display: none; }
+.board-more { display: block; margin: 16px auto 0; }
+.board-more[hidden] { display: none; }
+.pr-fold { margin-top: 28px; }
+.pr-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; max-width: 760px; margin-inline: auto; border: 1px solid var(--glass-line); border-radius: var(--radius); }
+.pr-form label, .pr-field { display: grid; gap: 6px; align-content: start; font-size: .95rem; font-weight: 700; }
+.pr-form input:not([type="checkbox"]), .pr-form select { width: 100%; font: inherit; font-weight: 500; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--input-line); background: var(--input-bg); color: var(--input-fg); }
+.pr-wide { grid-column: 1 / -1; }
+.pr-form .pr-consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; color: var(--muted); }
+.pr-consent input { width: 20px; height: 20px; flex: none; margin-top: 3px; accent-color: var(--orchid); }
+.pr-trap { position: absolute; left: -9999px; }
+.pr-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.pr-message { margin: 0; color: var(--accent); }
+.pr-message.error { color: #ffb4b4; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 640px) {
+  .board-table .lift-col { display: none; }
+  .board-table th, .board-table td { padding-inline: 6px; }
+  .board-table .meet-tag { margin-left: 0; display: inline-block; }
+}
+
 /* Top menu: the section you're in */
 #main-nav a[aria-current]:not(.nav-cta) { color: var(--accent); background: rgba(252, 240, 94, .14); opacity: 1; }
 @media (max-width: 820px) { #main-nav a[aria-current]:not(.nav-cta) { background: none; border-bottom-color: var(--accent); } }
@@ -697,20 +729,60 @@ section.band:not(.year) > .wrap { width: 100%; }
 <section class="band" id="records">
   <div class="wrap">
     <div class="section-head">
-      <h2>The record board</h2>
-      <p>The heaviest lifts by Western Strength members in competition. Updated after every meet.</p>
-      <div class="seg" role="group" aria-label="Category">
-        <button type="button" data-rec="men" aria-pressed="true">Men</button>
-        <button type="button" data-rec="women" aria-pressed="false">Women</button>
+      <h2>The lifter board</h2>
+      <p>Every lifter ranked by DOTS, a score that adjusts your total for bodyweight so everyone can compare. The exec team checks every entry.</p>
+      <div class="board-controls">
+        <div class="seg" role="group" aria-label="Category">
+          <button type="button" data-rec="men" aria-pressed="true">Men</button>
+          <button type="button" data-rec="women" aria-pressed="false">Women</button>
+        </div>
+        <label class="board-filter"><span class="visually-hidden">Weight class</span>
+          <select id="board-class" aria-label="Weight class"></select>
+        </label>
       </div>
     </div>
     <div class="records" id="record-grid" aria-live="polite"></div>
-    <div class="achievements">
-      <div class="ach"><b><span class="edit">[#]</span></b><span>Members who competed this season</span></div>
-      <div class="ach"><b><span class="edit">[#]</span></b><span>Meet medals won by the team</span></div>
-      <div class="ach"><b><span class="edit">[#]</span></b><span>Best DOTS score in club history</span></div>
-      <div class="ach"><b>2016</b><span>Club founded at Western</span></div>
+    <div class="board-scroll">
+      <table class="board-table">
+        <thead><tr><th>#</th><th>Lifter</th><th>Class</th><th class="lift-col">Squat</th><th class="lift-col">Bench</th><th class="lift-col">Deadlift</th><th>Total</th><th>DOTS</th></tr></thead>
+        <tbody id="board-rows"></tbody>
+      </table>
     </div>
+    <p class="board-status" id="board-status" aria-live="polite"></p>
+    <button class="btn btn-ghost board-more" id="board-more" type="button" hidden>Show everyone</button>
+
+    <details class="pr-fold tools-fold">
+      <summary class="btn btn-primary"><span class="if-closed">Submit your PR</span><span class="if-open">Close the form</span></summary>
+      <form class="pr-form calc" id="pr-form" novalidate>
+        <label class="pr-wide">Your name<input name="name" maxlength="60" autocomplete="name" required></label>
+        <div class="pr-field"><span id="pr-sex-label">Category</span>
+          <div class="seg" role="group" aria-labelledby="pr-sex-label">
+            <button type="button" data-pr-sex="men" aria-pressed="true">Men</button>
+            <button type="button" data-pr-sex="women" aria-pressed="false">Women</button>
+          </div>
+        </div>
+        <div class="pr-field"><span id="pr-unit-label">Units</span>
+          <div class="seg" role="group" aria-labelledby="pr-unit-label">
+            <button type="button" data-pr-unit="kg" aria-pressed="true">kg</button>
+            <button type="button" data-pr-unit="lb" aria-pressed="false">lb</button>
+          </div>
+        </div>
+        <label>Bodyweight<input name="bodyweight" type="number" inputmode="decimal" step="0.1" min="0" required></label>
+        <label>Best squat<input name="squat" type="number" inputmode="decimal" step="0.5" min="0" required></label>
+        <label>Best bench<input name="bench" type="number" inputmode="decimal" step="0.5" min="0" required></label>
+        <label>Best deadlift<input name="deadlift" type="number" inputmode="decimal" step="0.5" min="0" required></label>
+        <label>Where you hit them
+          <select name="source"><option value="gym">In the gym</option><option value="meet">At a meet</option></select>
+        </label>
+        <label>Video link (optional)<input name="video" type="url" inputmode="url" maxlength="300" placeholder="https://"></label>
+        <label class="pr-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        <label class="pr-consent pr-wide"><input name="consent" type="checkbox" required> <span>Show my name, weight class and lifts on this public board. My exact bodyweight stays private, and I can ask an exec to remove me at any time.</span></label>
+        <div class="pr-wide pr-actions">
+          <button class="btn btn-primary" type="submit">Send to the exec team</button>
+          <p class="pr-message" id="pr-message" role="status"></p>
+        </div>
+      </form>
+    </details>
   </div>
 </section>
 
@@ -1224,38 +1296,97 @@ document.getElementById("unit-lb").addEventListener("click", () => setUnit("lb")
   check();
 })();
 
-// Record board. Edit these after each meet: kg as a number, or null if not set yet.
-const RECORDS = {
-  men: [
-    { lift: "Squat",    kg: null, name: "", meet: "", cls: "" },
-    { lift: "Bench",    kg: null, name: "", meet: "", cls: "" },
-    { lift: "Deadlift", kg: null, name: "", meet: "", cls: "" },
-    { lift: "Total",    kg: null, name: "", meet: "", cls: "" }
-  ],
-  women: [
-    { lift: "Squat",    kg: null, name: "", meet: "", cls: "" },
-    { lift: "Bench",    kg: null, name: "", meet: "", cls: "" },
-    { lift: "Deadlift", kg: null, name: "", meet: "", cls: "" },
-    { lift: "Total",    kg: null, name: "", meet: "", cls: "" }
-  ]
-};
+// Lifter board: reads approved entries from /api/board and takes PR submissions
 (function () {
   const grid = document.getElementById("record-grid");
-  const color = { Squat: "var(--red)", Bench: "var(--blue)", Deadlift: "var(--green)", Total: "var(--accent)" };
+  const rows = document.getElementById("board-rows");
+  const status = document.getElementById("board-status");
+  const more = document.getElementById("board-more");
+  const classSelect = document.getElementById("board-class");
+  const color = { squat: "var(--red)", bench: "var(--blue)", deadlift: "var(--green)", total: "var(--accent)" };
+  const CLASSES = {
+    men: ["53", "59", "66", "74", "83", "93", "105", "120", "120+"],
+    women: ["43", "47", "52", "57", "63", "69", "76", "84", "84+"]
+  };
+  const SHOWN = 10;
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const ph = t => `<span class="edit">${t}</span>`;
-  function render(cat) {
-    grid.innerHTML = RECORDS[cat].map(r => `
-      <div class="record${r.lift === "Total" ? " total" : ""}" style="--c: ${color[r.lift]}">
-        <span class="what">Best ${r.lift.toLowerCase()}</span>
-        <span class="kg">${r.kg == null ? "—" : fmt(r.kg)}<small>kg</small></span>
-        <span class="who">${r.name ? esc(r.name) : ph("[Lifter]")}</span>
-        <span class="meta">${r.meet ? esc(r.meet) : ph("[Meet, year]")}${r.cls ? " · " + esc(r.cls) : ""}</span>
-      </div>`).join("");
+  const classLabel = c => c.endsWith("+") ? `${c.slice(0, -1)}+ kg` : `${c} kg`;
+  let entries = [], loaded = false, cat = "men", weight = "", showAll = false;
+
+  function render() {
+    const list = entries.filter(e => e.sex === cat && (!weight || e.weight_class === weight)).sort((a, b) => b.dots - a.dots);
+    grid.innerHTML = ["squat", "bench", "deadlift", "total"].map(lift => {
+      const best = list.reduce((top, e) => !top || e[lift] > top[lift] ? e : top, null);
+      return `<div class="record${lift === "total" ? " total" : ""}" style="--c: ${color[lift]}">
+        <span class="what">Best ${lift}</span>
+        <span class="kg">${best ? fmt(best[lift]) : "—"}<small>kg</small></span>
+        <span class="who">${best ? esc(best.name) : "Could be you"}</span>
+        <span class="meta">${best ? classLabel(best.weight_class) : "Nobody here yet"}</span>
+      </div>`;
+    }).join("");
+    rows.innerHTML = list.slice(0, showAll ? list.length : SHOWN).map((e, n) => `<tr>
+      <td>${n + 1}</td>
+      <td>${esc(e.name)}${e.source === "meet" ? '<span class="meet-tag">Meet</span>' : ""}</td>
+      <td>${classLabel(e.weight_class)}</td>
+      <td class="lift-col">${fmt(e.squat)}</td><td class="lift-col">${fmt(e.bench)}</td><td class="lift-col">${fmt(e.deadlift)}</td>
+      <td>${fmt(e.total)}</td><td>${e.dots.toFixed(1)}</td>
+    </tr>`).join("");
+    more.hidden = showAll || list.length <= SHOWN;
+    if (loaded) status.textContent = list.length ? "" : "No lifters here yet. Submit your PR and be the first.";
     document.querySelectorAll("[data-rec]").forEach(b => b.setAttribute("aria-pressed", b.dataset.rec === cat));
   }
-  document.querySelectorAll("[data-rec]").forEach(b => b.addEventListener("click", () => render(b.dataset.rec)));
-  render("men");
+  function fillClasses() {
+    classSelect.innerHTML = `<option value="">All weight classes</option>` + CLASSES[cat].map(c => `<option value="${c}">${classLabel(c)}</option>`).join("");
+    classSelect.value = weight;
+  }
+  document.querySelectorAll("[data-rec]").forEach(b => b.addEventListener("click", () => {
+    cat = b.dataset.rec; weight = ""; showAll = false; fillClasses(); render();
+  }));
+  classSelect.addEventListener("change", () => { weight = classSelect.value; showAll = false; render(); });
+  more.addEventListener("click", () => { showAll = true; render(); });
+  fillClasses();
+  render();
+  status.textContent = "Loading the board…";
+  fetch("/api/board")
+    .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+    .then(data => { entries = data.entries; loaded = true; render(); })
+    .catch(() => { status.textContent = "The board couldn't load. Refresh to try again."; });
+
+  // Submit your PR
+  const form = document.getElementById("pr-form");
+  const message = document.getElementById("pr-message");
+  let prSex = "men", prUnit = "kg";
+  const pick = (attr, value) => document.querySelectorAll(`[${attr}]`).forEach(b => b.setAttribute("aria-pressed", b.getAttribute(attr) === value));
+  document.querySelectorAll("[data-pr-sex]").forEach(b => b.addEventListener("click", () => { prSex = b.dataset.prSex; pick("data-pr-sex", prSex); }));
+  document.querySelectorAll("[data-pr-unit]").forEach(b => b.addEventListener("click", () => { prUnit = b.dataset.prUnit; pick("data-pr-unit", prUnit); }));
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const send = form.querySelector('[type="submit"]');
+    const f = new FormData(form);
+    const kg = name => { const v = parseFloat(f.get(name)); return prUnit === "lb" ? v / LB : v; };
+    message.classList.remove("error");
+    message.textContent = "Sending…";
+    send.disabled = true;
+    try {
+      const res = await fetch("/api/submit", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: f.get("name"), sex: prSex, source: f.get("source"), video: f.get("video"), website: f.get("website"),
+          consent: f.get("consent") === "on",
+          bodyweight: kg("bodyweight"), squat: kg("squat"), bench: kg("bench"), deadlift: kg("deadlift")
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      form.reset();
+      message.textContent = "Sent. You'll show up on the board once an exec approves it.";
+    } catch (err) {
+      message.classList.add("error");
+      message.textContent = err.message || "That didn't send. Try again in a minute.";
+    }
+    send.disabled = false;
+  });
 })();
 
 // Year timeline: mark past / this month
