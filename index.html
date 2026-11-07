@@ -19,9 +19,9 @@
 <style>
 /* Layout: a single column of full-width bands, like a meet day running order; the barbell is the recurring motif. */
 :root {
-  /* Western brand: Purple #4F2683, white and silver. Red, blue, yellow and green are only for lifts and plates */
-  --chalk: #1e0f35;
-  --surface: #2c1650;
+  /* Western brand: near-black with Western Purple #4F2683 as the light, plus white and silver. Red, blue, yellow and green are only for lifts and plates */
+  --chalk: #0b0812;
+  --surface: #141020;
   --ink: #f3eefc;
   --muted: #d3cbe2;
   --line: rgba(255, 255, 255, .1);
@@ -34,7 +34,7 @@
   --green: #1f9a4b;
   --white-plate: #f4f4f4;
   --steel: #9aa0ab;
-  --band: #1e0f35;
+  --band: #0b0812;
   --band-fg: #f3eefc;
   --accent: #ffffff;
   --silver: #cfd0d6;
@@ -351,12 +351,12 @@ footer { padding-block: 28px; font-size: .85rem; color: var(--muted); }
 }
 
 /* ---------- Modern refresh ---------- */
-html { background-color: #1e0f35; color: #f3eefc; }
+html { background-color: #0b0812; color: #f3eefc; }
 .tool-sub { margin: -4px 0 4px; color: var(--muted); }
 body { background: var(--chalk); font-size: 16.5px; -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--orchid); color: #fff; }
 
-header.nav { background: #4f2683; border-bottom: 1px solid var(--glass-line); }
+header.nav { background: rgba(11, 8, 18, .82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--glass-line); }
 header.nav::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(14,8,25,.62); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
 html { scroll-padding-top: calc(var(--nav-h, 64px) + 16px); }
 .nav-actions { display: none; }
@@ -408,7 +408,7 @@ p, li, .tool-note { text-wrap: pretty; }
 
 /* Calmer rhythm: one background, more space, no striped bands */
 section.band { padding-block: clamp(80px, 11vw, 128px); }
-section.band.alt { background: #4f2683; border-block: 0; }
+section.band.alt { background: #120c1d; border-block: 0; }
 section.year { background: transparent; }
 .section-head { margin-bottom: 48px; gap: 16px; }
 
@@ -486,7 +486,7 @@ footer { text-align: center; }
 #events.pinned .timeline { transition: transform .5s cubic-bezier(.16,1,.3,1); }
 #events.pinned .timeline > li { opacity: 1; cursor: pointer; }
 #events.pinned .timeline .mo { color: var(--muted); transform-origin: left bottom; transition: color .3s, transform .45s cubic-bezier(.16,1,.3,1); }
-#events.pinned .timeline .dot { background: #1e0f35; border-color: rgba(255,255,255,.4); box-shadow: none; transition: background .3s, border-color .3s; }
+#events.pinned .timeline .dot { background: #0b0812; border-color: rgba(255,255,255,.4); box-shadow: none; transition: background .3s, border-color .3s; }
 #events.pinned .timeline > li > ul > li { opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .5s cubic-bezier(.16,1,.3,1); }
 #events.pinned .timeline > li > ul > li:nth-child(2) { transition-delay: .08s; }
 #events.pinned .timeline > li > ul > li:nth-child(3) { transition-delay: .16s; }
@@ -538,7 +538,7 @@ section.band:not(.year) > .wrap { width: 100%; }
 
 /* Front page: the crest in 3D, lit by the three judges' lights. The flat crest shows if 3D can't run */
 .hero { --t: min(8.4vw, 17svh); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; align-content: stretch; gap: 0; padding: 0; overflow: hidden; }
-.hero-bg { background: #4f2683; -webkit-mask-image: none; mask-image: none; }
+.hero-bg { background: #0b0812; -webkit-mask-image: none; mask-image: none; }
 .hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 .hero .wrap.hero-copy { position: relative; z-index: 1; grid-column: 1; grid-row: 1; width: auto; max-width: 560px; margin: 0 0 0 auto; padding: 24px 0 24px 16px; gap: 22px; justify-items: start; text-align: left; }
 .hero h1 { text-align: left; line-height: .92; text-shadow: none; }
@@ -587,7 +587,7 @@ footer .lights { margin-bottom: 12px; }
 .board-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 8px; }
 #records .section-head .seg { margin-top: 0; }
 .board-filter select, .pr-form select { font: inherit; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--input-line); background: var(--input-bg); color: var(--input-fg); }
-.board-filter select option, .pr-form select option { background: #2c1650; color: #fff; }
+.board-filter select option, .pr-form select option { background: #141020; color: #fff; }
 .board-scroll { margin-top: 18px; overflow-x: auto; }
 .board-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .board-table th, .board-table td { padding: 12px 10px; text-align: right; border-bottom: 1px solid var(--glass-line); white-space: nowrap; }
@@ -1545,7 +1545,7 @@ update(); updateAttempts(); updateDots();
   // A dim room with two bright strips, for the metal to reflect
   function room(renderer) {
     const env = new THREE.Scene();
-    env.add(new THREE.Mesh(new THREE.SphereGeometry(20, 16, 12), new THREE.MeshBasicMaterial({ color: 0x1e0f35, side: THREE.BackSide })));
+    env.add(new THREE.Mesh(new THREE.SphereGeometry(20, 16, 12), new THREE.MeshBasicMaterial({ color: 0x0b0812, side: THREE.BackSide })));
     for (const [x, y, z, w, h, color] of [[0, 7, 4, 14, 2, 0xffffff], [-8, -1, 5, 3, 9, 0x4f2683], [8, 0, 5, 2, 9, 0xcfd0d6]]) {
       const strip = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
       strip.position.set(x, y, z);
@@ -1566,7 +1566,7 @@ update(); updateAttempts(); updateDots();
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1, .1, 40);
     camera.position.z = 7;
-    scene.add(new THREE.AmbientLight(0xffffff, .2));
+    scene.add(new THREE.AmbientLight(0xffffff, .05));
 
     const maps = crestMaps(img);
     const envMap = room(renderer);
@@ -1583,15 +1583,22 @@ update(); updateAttempts(); updateDots();
       crest.add(layer);
     }
     rig.add(crest);
+    // A purple wall behind the crest that only shows where the lights reach it
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.MeshStandardMaterial({ color: 0x4f2683, roughness: 1, metalness: 0 }));
+    wall.position.z = -1.2;
+    rig.add(wall);
     scene.add(rig);
 
     // Three white lights, off-screen, that come on one at a time
     const dot = softDot();
     const lights = [-.6, 0, .6].map(x => {
-      const lamp = new THREE.PointLight(0xffffff, 0);
+      const lamp = new THREE.PointLight(0xffffff, 0, 3, 1);
       lamp.position.set(x, .55, .75);
-      rig.add(lamp);
-      return { lamp, level: 0 };
+      // Each light also spills onto the wall behind the crest
+      const spill = new THREE.PointLight(0xffffff, 0, 3, 2);
+      spill.position.set(x * 1.2, .3, -.6);
+      rig.add(lamp, spill);
+      return { lamp, spill, level: 0 };
     });
 
     // Chalk in the air
@@ -1613,6 +1620,8 @@ update(); updateAttempts(); updateDots();
       const k = 2 * camera.position.z * Math.tan(camera.fov * Math.PI / 360) / box.height;
       rig.position.set((r.left + r.width / 2 - box.left - box.width / 2) * k, -(r.top + r.height / 2 - box.top - box.height / 2) * k, 0);
       rig.scale.setScalar(Math.min(r.width, r.height) * k);
+      // Light reach is measured in the scene, so it scales with the crest
+      lights.forEach(l => { l.lamp.distance = 1.6 * rig.scale.x; l.spill.distance = 1.5 * rig.scale.x; });
     }
     layout();
     new ResizeObserver(() => { layout(); if (still) draw(); }).observe(hero);
@@ -1633,7 +1642,8 @@ update(); updateAttempts(); updateDots();
 
     function setLight(light, level) {
       light.level = level;
-      light.lamp.intensity = level * 1.5;
+      light.lamp.intensity = level * 3;
+      light.spill.intensity = level * .8;
     }
     function draw() {
       renderer.render(scene, camera);
