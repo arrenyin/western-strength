@@ -1706,8 +1706,9 @@ update(); updateAttempts(); updateDots();
       hoverMix += (hovering - hoverMix) * .06;
       crest.rotation.y = Math.sin(time * .35) * .2 * (1 - hoverMix) + tiltX * .6;
       crest.rotation.x = Math.sin(time * .27) * .05 * (1 - hoverMix) + tiltY * .4;
-      cursorLamp.position.set(tiltX * .5, -tiltY * .5, .6);
-      cursorLamp.intensity = hoverMix * .3;
+      cursorLamp.position.set(tiltX * .5, -tiltY * .5, .45);
+      cursorLamp.intensity = hoverMix * .55;
+      face.envMapIntensity += hoverMix * .25;
       for (let i = 0; i < count; i++) {
         let y = positions[i * 3 + 1] + drift[i] * dt * 6;
         if (y > 2.5) y = -2.5;
