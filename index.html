@@ -1651,6 +1651,8 @@ update(); updateAttempts(); updateDots();
       const k = 2 * camera.position.z * Math.tan(camera.fov * Math.PI / 360) / box.height;
       rig.position.set((r.left + r.width / 2 - box.left - box.width / 2) * k, -(r.top + r.height / 2 - box.top - box.height / 2) * k, 0);
       rig.scale.setScalar(Math.min(r.width, r.height) * k);
+      // Turn the crest to face the camera, so sitting off-centre doesn't make it look turned
+      rig.rotation.set(Math.atan2(rig.position.y, camera.position.z), -Math.atan2(rig.position.x, camera.position.z), 0);
     }
     layout();
     new ResizeObserver(() => { layout(); if (still) draw(); }).observe(hero);
