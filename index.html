@@ -634,18 +634,21 @@ footer .lights { margin-bottom: 12px; }
 @media (max-width: 820px) { #main-nav a[aria-current]:not(.nav-cta) { background: none; border-bottom-color: var(--accent); } }
 #main-nav a.nav-cta[aria-current] { box-shadow: 0 0 0 2px var(--chalk), 0 0 0 4px var(--accent); }
 
-/* iPhone front page: a still, polished-metal crest lit purple from behind, with one sweep of light when the page opens */
+/* iPhone front page: a polished-metal crest lit purple from behind. Press and drag it to tilt it, and the light follows your finger */
 @media (max-width: 560px) {
-  .hero-visual { filter: drop-shadow(0 0 18px rgba(98, 50, 166, .8)) drop-shadow(0 0 54px rgba(79, 38, 131, .55)); }
+  .hero-visual { touch-action: pan-y; -webkit-tap-highlight-color: transparent; perspective: 700px; }
+  .hero-visual > * { grid-area: 1 / 1; }
+  .crest-glow { width: 58%; filter: drop-shadow(0 0 18px rgba(98, 50, 166, .8)) drop-shadow(0 0 54px rgba(79, 38, 131, .55)); }
+  .crest-glow .crest { display: block; width: 100%; color: #3a1c63; }
   .hero-crest-flat { position: relative; width: 58%; overflow: hidden; background: linear-gradient(165deg, #f6f4fa 0%, #d3d2dc 34%, #8d889a 68%, #cdc7da 100%); }
-  .hero-crest-flat::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .9) 50%, transparent 62%); transform: translateX(-120%); }
+  .hero-crest-flat::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .9) 50%, transparent 62%); transform: translateX(var(--sx, 120%)); opacity: var(--so, 1); }
   @media (prefers-reduced-motion: no-preference) {
-    .hero-crest-flat { animation: crest-on .8s var(--ease-out) both; }
-    .hero-crest-flat::after { animation: crest-sheen 1.3s .45s cubic-bezier(.77, 0, .175, 1) both; }
+    .hero-crest-flat, .crest-glow { animation: crest-on .8s var(--ease-out) backwards; }
+    .hero-crest-flat::after { animation: crest-sheen 1.3s .45s cubic-bezier(.77, 0, .175, 1) backwards; }
   }
 }
 @keyframes crest-on { from { opacity: 0; transform: scale(.96); } }
-@keyframes crest-sheen { to { transform: translateX(120%); } }
+@keyframes crest-sheen { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
 </style>
 
 <header class="nav">
@@ -1473,8 +1476,8 @@ update(); updateAttempts(); updateDots();
   const spot = document.querySelector(".hero-visual");
   const flat = document.querySelector(".hero-crest-flat");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Phones get the still crest instead: the 3D scene is too heavy for them
-  if (matchMedia("(max-width: 560px)").matches) return;
+  // Phones get the lighter touch crest instead: the 3D scene is too heavy for them
+  if (matchMedia("(max-width: 560px)").matches) { touchCrest(); return; }
   const url = /url\("?(.*?)"?\)/.exec(getComputedStyle(flat).webkitMaskImage || getComputedStyle(flat).maskImage);
   if (!url) return;
   const lib = document.createElement("script");
@@ -1487,6 +1490,45 @@ update(); updateAttempts(); updateDots();
     img.src = url[1];
   };
   document.head.append(lib);
+
+  // Press and drag the crest to tilt it toward your finger; the light follows, and it settles back when you let go
+  function touchCrest() {
+    const glow = document.createElement("span");
+    glow.className = "crest-glow";
+    glow.innerHTML = '<span class="crest"></span>';
+    spot.prepend(glow);
+    if (still) return;
+    let tx = 0, ty = 0, x = 0, y = 0, press = 0, held = false, frame = 0, last = 0;
+    function aim(e) {
+      const r = flat.getBoundingClientRect();
+      tx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1));
+      ty = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
+    }
+    function tick(now) {
+      const k = 1 - Math.exp(-Math.min(.05, (now - last) / 1000) * (held ? 14 : 7));
+      last = now;
+      x += ((held ? tx : 0) - x) * k;
+      y += ((held ? ty : 0) - y) * k;
+      press += ((held ? 1 : 0) - press) * k;
+      if (!held && press < .002) {
+        flat.style.transform = glow.style.transform = "";
+        flat.style.removeProperty("--sx");
+        flat.style.removeProperty("--so");
+        frame = 0;
+        return;
+      }
+      const t = `rotateY(${x * 18}deg) rotateX(${-y * 18}deg) scale(${1 - press * .03})`;
+      flat.style.transform = t;
+      glow.style.transform = t;
+      flat.style.setProperty("--sx", `${x * 70}%`);
+      flat.style.setProperty("--so", press.toFixed(3));
+      frame = requestAnimationFrame(tick);
+    }
+    function start() { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } }
+    spot.addEventListener("pointerdown", e => { held = true; aim(e); start(); });
+    spot.addEventListener("pointermove", e => { if (held) aim(e); });
+    for (const type of ["pointerup", "pointercancel", "pointerleave"]) spot.addEventListener(type, () => { held = false; start(); });
+  }
 
   function blur(src, n, r) {
     const out = new Float32Array(src.length), tmp = new Float32Array(src.length), w = 2 * r + 1;
