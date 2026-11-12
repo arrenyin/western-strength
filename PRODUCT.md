@@ -14,7 +14,7 @@ Secondary (served, not prioritised): current members checking training times, ev
 
 ## Product Purpose
 
-The website of Western Strength, the student powerlifting club at Western University (London, ON, est. 2016). It turns a curious student into a member: explain the sport, show that beginners are welcome, give the schedule and the steps to join (Rubric membership, waiver, Instagram and WhatsApp), and introduce the exec team. Success means more new students come to a first session and sign up.
+The website of Western Strength, the student powerlifting club at Western University (London, ON, est. 2016). It turns a curious student into a member: explain the sport, show that beginners are welcome, give the schedule and the steps to join (Rubric membership, Instagram and WhatsApp), and introduce the exec team. Success means more new students come to a first session and sign up.
 
 ## Positioning
 
@@ -29,7 +29,7 @@ For 2026–27 the club describes its direction as moving from "a club at Western
 
 - The club meets every two weeks. Team training is on Saturdays at 1:00 pm, at Skywolf Barbell in London (also a sponsor).
 - Membership is $180. The club email is strength.club@westernusc.ca (a public club address, fine to publish).
-- Membership is bought as a UWO team membership on Rubric, and every member signs the club waiver.
+- Membership is bought as a UWO team membership on Rubric. There is no club waiver.
 - Announcements go out on Instagram (@westernstrength) and in the team WhatsApp group.
 - The 2026–27 calendar covers the AGM, Halloween Lift, Bar Night, seminars, Meet Prep Clinic and Mock Lift, the Collegiate Classic (Feb 27, 2027), a joint event with the rock climbing club, and the End of Year Social.
 - The Collegiate Classic is a full 3-lift meet: OPA membership required, 50-lifter cap, $135 entry, Ramada by Wyndham London, register by Jan 27, 2027.
@@ -42,7 +42,6 @@ For 2026–27 the club describes its direction as moving from "a club at Western
 - It has these sections: about (the squat + bench + deadlift = total strip), lifter board (ranked by DOTS, filterable by weight class), training (Saturday details, with the lifter tools folded underneath: plate math in kg/lb, attempt planner, DOTS), events calendar, how to join, the club's meet with a countdown, exec team, FAQ and contact.
 - The lifter tools exist, but the user didn't make them a binding requirement.
 - **Undecided or missing facts** (they show on the site as placeholders and must not be invented):
-  - waiver link
   - banner photo
   - exec photos (waiting until all six are in)
 - No custom domain yet. A .ca or .com is under consideration.
