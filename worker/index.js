@@ -99,7 +99,22 @@ async function board(env) {
   return json({ entries: results });
 }
 
-async function submit(request, env) {
+// Ping the execs' phones through ntfy.sh. Name and lifts only: bodyweight never leaves the database
+async function notify(env, origin, entry) {
+  if (!env.NTFY_TOPIC) return;
+  const kg = n => `${Math.round(n * 10) / 10}`;
+  try {
+    await fetch(`https://ntfy.sh/${env.NTFY_TOPIC}`, {
+      method: "POST",
+      headers: { Title: "New PR to review", Click: `${origin}/exec`, Tags: "muscle" },
+      body: `${entry.name}: ${kg(entry.squat)} / ${kg(entry.bench)} / ${kg(entry.deadlift)}, total ${kg(entry.total)} kg (DOTS ${entry.dots.toFixed(1)}). Tap to review.`,
+    });
+  } catch (err) {
+    console.error("ntfy failed", err);
+  }
+}
+
+async function submit(request, env, ctx) {
   const body = await readJson(request);
   // The hidden "website" field is only ever filled in by bots
   if (body.website) return json({ ok: true });
@@ -114,6 +129,7 @@ async function submit(request, env) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`
   ).bind(entry.name, entry.sex, entry.bodyweight, entry.squat, entry.bench, entry.deadlift, entry.total, entry.dots, entry.weight_class, entry.source, entry.video, new Date().toISOString()).run();
   await countHit(env, limit);
+  ctx.waitUntil(notify(env, new URL(request.url).origin, entry));
   return json({ ok: true }, 201);
 }
 
@@ -155,21 +171,21 @@ async function execRoute(request, env, handler) {
   return handler();
 }
 
-async function api(request, env, path) {
+async function api(request, env, ctx, path) {
   const method = request.method;
   if (path === "/api/board" && method === "GET") return board(env);
-  if (path === "/api/submit" && method === "POST") return submit(request, env);
+  if (path === "/api/submit" && method === "POST") return submit(request, env, ctx);
   if (path === "/api/exec/queue" && method === "GET") return execRoute(request, env, () => queue(env));
   if (path === "/api/exec/review" && method === "POST") return execRoute(request, env, () => review(request, env));
   return json({ error: "Not found." }, 404);
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
     if (!path.startsWith("/api/")) return env.ASSETS.fetch(request);
     try {
-      return await api(request, env, path);
+      return await api(request, env, ctx, path);
     } catch (err) {
       console.error(err);
       return json({ error: "Something went wrong. Try again in a minute." }, 500);
