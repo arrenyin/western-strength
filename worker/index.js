@@ -12,6 +12,15 @@ const MAX_PENDING = 200;
 // Roomy enough for a whole team on the gym wifi, which all shares one address
 const SUBMITS_PER_HOUR = 20;
 const LOGIN_FAILS_PER_HOUR = 10;
+// Auto-approval: a PR goes straight on the board unless something about it looks off.
+// Lifts above these multiples of bodyweight are national-level, so a person checks them first
+const MAX_RATIO = {
+  men: { squat: 3, bench: 2, deadlift: 3.3 },
+  women: { squat: 2.5, bench: 1.5, deadlift: 2.8 },
+};
+const MAX_AUTO_DOTS = 400;
+const MAX_AUTO_JUMP = 0.15;
+const MAX_AUTO_PER_HOUR = 5;
 
 const PUBLIC_COLUMNS = "id, name, sex, weight_class, squat, bench, deadlift, total, dots, source, reviewed_at";
 
@@ -74,7 +83,7 @@ async function overLimit(request, env, bucket, limit) {
   const hour = Math.floor(Date.now() / 3600000);
   const key = `${bucket}:${hour}:${await sha256(env.EXEC_PASSWORD + ip)}`;
   const row = await env.DB.prepare("SELECT count FROM rate_limits WHERE key = ?").bind(key).first();
-  return { key, hour, blocked: (row?.count ?? 0) >= limit };
+  return { key, hour, count: row?.count ?? 0, blocked: (row?.count ?? 0) >= limit };
 }
 
 async function countHit(env, { key, hour }) {
@@ -99,15 +108,34 @@ async function board(env) {
   return json({ entries: results });
 }
 
+// Why a PR needs a person to look at it, or "" if it can go straight on the board
+export function holdReason(entry, previous, recent = 0) {
+  if (/https?:|www\.|@|\d{3}/i.test(entry.name) || !/\p{L}{2}/u.test(entry.name)) return "the name looks odd";
+  for (const lift of ["squat", "bench", "deadlift"]) {
+    const ratio = entry[lift] / entry.bodyweight;
+    if (ratio > MAX_RATIO[entry.sex][lift]) return `the ${lift} is ${ratio.toFixed(1)}x bodyweight`;
+  }
+  if (entry.dots > MAX_AUTO_DOTS) return `DOTS ${entry.dots.toFixed(1)} is elite level`;
+  if (entry.bench > entry.squat || entry.bench > entry.deadlift) return "the bench is more than the squat or deadlift";
+  if (entry.squat > entry.deadlift * 1.3) return "the squat is far more than the deadlift";
+  if (previous && entry.total < previous.total) return `the total is lower than their ${previous.total} kg on the board`;
+  if (previous && entry.total > previous.total * (1 + MAX_AUTO_JUMP)) return `the total jumps ${Math.round(entry.total - previous.total)} kg from their ${previous.total} kg`;
+  if (recent >= MAX_AUTO_PER_HOUR) return "lots of entries from one place this hour";
+  return "";
+}
+
 // Ping the execs' phones through ntfy.sh. Name and lifts only: bodyweight never leaves the database
-async function notify(env, origin, entry) {
+async function notify(env, origin, entry, reason) {
   if (!env.NTFY_TOPIC) return;
   const kg = n => `${Math.round(n * 10) / 10}`;
   try {
     await fetch(`https://ntfy.sh/${env.NTFY_TOPIC}`, {
       method: "POST",
-      headers: { Title: "New PR to review", Click: `${origin}/exec`, Tags: "muscle" },
-      body: `${entry.name}: ${kg(entry.squat)} / ${kg(entry.bench)} / ${kg(entry.deadlift)}, total ${kg(entry.total)} kg (DOTS ${entry.dots.toFixed(1)}). Tap to review.`,
+      headers: reason
+        ? { Title: "PR needs a look", Click: `${origin}/exec`, Tags: "warning" }
+        : { Title: "PR added to the board", Click: `${origin}/exec`, Tags: "muscle" },
+      body: `${entry.name}: ${kg(entry.squat)} / ${kg(entry.bench)} / ${kg(entry.deadlift)}, total ${kg(entry.total)} kg (DOTS ${entry.dots.toFixed(1)}). `
+        + (reason ? `Held because ${reason}. Tap to approve or reject.` : "Tap to remove it if it's wrong."),
     });
   } catch (err) {
     console.error("ntfy failed", err);
@@ -124,13 +152,23 @@ async function submit(request, env, ctx) {
   if (error) return json({ error }, 400);
   const pending = await env.DB.prepare("SELECT COUNT(*) AS n FROM entries WHERE status = 'pending'").first();
   if (pending.n >= MAX_PENDING) return json({ error: "The exec team has a backlog right now. Try again in a few days." }, 503);
-  await env.DB.prepare(
-    `INSERT INTO entries (name, sex, bodyweight, squat, bench, deadlift, total, dots, weight_class, source, video, status, submitted_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`
-  ).bind(entry.name, entry.sex, entry.bodyweight, entry.squat, entry.bench, entry.deadlift, entry.total, entry.dots, entry.weight_class, entry.source, entry.video, new Date().toISOString()).run();
+  const previous = await env.DB.prepare("SELECT total FROM entries WHERE status = 'approved' AND lower(name) = lower(?) AND sex = ?").bind(entry.name, entry.sex).first();
+  const reason = holdReason(entry, previous, limit.count);
+  const now = new Date().toISOString();
+  const insert = env.DB.prepare(
+    `INSERT INTO entries (name, sex, bodyweight, squat, bench, deadlift, total, dots, weight_class, source, video, status, submitted_at, reviewed_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(entry.name, entry.sex, entry.bodyweight, entry.squat, entry.bench, entry.deadlift, entry.total, entry.dots, entry.weight_class, entry.source, entry.video,
+    reason ? "pending" : "approved", now, reason ? null : now);
+  // Approved straight away, it takes over the lifter's old spot just as an exec approval would
+  if (reason) await insert.run();
+  else await env.DB.batch([
+    env.DB.prepare("DELETE FROM entries WHERE status = 'approved' AND lower(name) = lower(?) AND sex = ?").bind(entry.name, entry.sex),
+    insert,
+  ]);
   await countHit(env, limit);
-  ctx.waitUntil(notify(env, new URL(request.url).origin, entry));
-  return json({ ok: true }, 201);
+  ctx.waitUntil(notify(env, new URL(request.url).origin, entry, reason));
+  return json({ ok: true, approved: !reason }, 201);
 }
 
 async function queue(env) {

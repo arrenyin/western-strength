@@ -718,7 +718,7 @@ footer .lights { margin-bottom: 12px; }
   <div class="wrap">
     <div class="section-head">
       <h2>The lifter board</h2>
-      <p>Every lifter ranked by DOTS, a score that adjusts your total for bodyweight so everyone can compare. The exec team checks every entry.</p>
+      <p>Every lifter ranked by DOTS, a score that adjusts your total for bodyweight so everyone can compare. The exec team keeps an eye on every entry.</p>
       <div class="board-controls">
         <div class="seg" role="group" aria-label="Category">
           <button type="button" data-rec="men" aria-pressed="true">Men</button>
@@ -766,7 +766,7 @@ footer .lights { margin-bottom: 12px; }
         <label class="pr-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
         <label class="pr-consent pr-wide"><input name="consent" type="checkbox" required> <span>Show my name, weight class and lifts on this public board. My exact bodyweight stays private, and I can ask an exec to remove me at any time.</span></label>
         <div class="pr-wide pr-actions">
-          <button class="btn btn-primary" type="submit">Send to the exec team</button>
+          <button class="btn btn-primary" type="submit">Add me to the board</button>
           <p class="pr-message" id="pr-message" role="status"></p>
         </div>
       </form>
@@ -1344,10 +1344,13 @@ document.getElementById("unit-lb").addEventListener("click", () => setUnit("lb")
   fillClasses();
   render();
   status.textContent = "Loading the board…";
-  fetch("/api/board")
-    .then(r => { if (!r.ok) throw new Error(); return r.json(); })
-    .then(data => { entries = data.entries; loaded = true; render(); })
-    .catch(() => { status.textContent = "The board couldn't load. Refresh to try again."; });
+  function loadBoard() {
+    return fetch("/api/board")
+      .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+      .then(data => { entries = data.entries; loaded = true; render(); })
+      .catch(() => { status.textContent = "The board couldn't load. Refresh to try again."; });
+  }
+  loadBoard();
 
   // Submit your PR
   const form = document.getElementById("pr-form");
@@ -1377,7 +1380,10 @@ document.getElementById("unit-lb").addEventListener("click", () => setUnit("lb")
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       form.reset();
-      message.textContent = "Sent. You'll show up on the board once an exec approves it.";
+      if (data.approved) {
+        message.textContent = "You're on the board. Nice lifting.";
+        loadBoard();
+      } else message.textContent = "Sent. An exec will take a quick look before it goes on the board.";
     } catch (err) {
       message.classList.add("error");
       message.textContent = err.message || "That didn't send. Try again in a minute.";
