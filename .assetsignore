@@ -1,7 +1,0 @@
-# Files Cloudflare should not publish on the website
-PRODUCT.md
-.*
-worker/
-wrangler.jsonc
-schema.sql
-node_modules/

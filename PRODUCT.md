@@ -33,12 +33,12 @@ For 2026–27 the club describes its direction as moving from "a club at Western
 - Announcements go out on Instagram (@westernstrength) and in the team WhatsApp group.
 - The 2026–27 calendar covers the AGM, Halloween Lift, Bar Night, seminars, Meet Prep Clinic and Mock Lift, the Collegiate Classic (Feb 27, 2027), a joint event with the rock climbing club, and the End of Year Social.
 - The Collegiate Classic is a full 3-lift meet: OPA membership required, 50-lifter cap, $135 entry, Ramada by Wyndham London, register by Jan 27, 2027.
-- The site is maintained through Claude Code by a non-technical exec. Edits are pushed to GitHub and auto-deploy to Cloudflare (https://western-strength.arrenwes.workers.dev/).
+- The site is maintained through Claude Code by a non-technical exec. Edits are pushed to GitHub (arrenyin/western-strength) and auto-deploy to Vercel.
 
 ## Capabilities and Constraints
 
-- The site is a static `index.html` with inline CSS and JS, deployed on Cloudflare Workers from the `main` branch with no build step. `.assetsignore` keeps project notes and server code off the site.
-- The lifter board is the one dynamic part: `worker/index.js` and a Cloudflare D1 database hold PR submissions. Lifters submit from the board, execs approve at `/exec` with a password, and exact bodyweight is never shown publicly. Rejected and replaced entries are deleted.
+- The site is a static `public/index.html` with inline CSS and JS, deployed on Vercel from the `main` branch with no build step. Only `public/` is served, so project notes and server code stay private.
+- The lifter board is the one dynamic part: the `api/` functions and `lib/board.js`, with entries in Upstash Redis (connected through Vercel). PRs that look normal go straight on the board; odd ones are held. Every PR sends an ntfy phone alert with Approve, Reject or Remove buttons, so there is no exec page or password. Exact bodyweight is never shown publicly, and rejected or replaced entries are deleted.
 - It has these sections: about (the squat + bench + deadlift = total strip), lifter board (ranked by DOTS, filterable by weight class), training (Saturday details, with the lifter tools folded underneath: plate math in kg/lb, attempt planner, DOTS), events calendar, how to join, the club's meet with a countdown, exec team, FAQ and contact.
 - The lifter tools exist, but the user didn't make them a binding requirement.
 - **Undecided or missing facts** (they show on the site as placeholders and must not be invented):
