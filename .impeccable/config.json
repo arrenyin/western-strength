@@ -27,6 +27,15 @@
         ],
         "createdAt": "2026-11-03T16:39:54.062Z",
         "reason": "User confirmed: site must stay in Western University purples (PRODUCT.md)"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "instagram-post/slides.src.html"
+        ],
+        "createdAt": "2026-12-03T18:34:18.295Z",
+        "reason": "Brand exception: Western Purple #4F2683 is the university's official colour, documented as the brand in public/index.html's :root comment"
       }
     ]
   }
